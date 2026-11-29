@@ -1,0 +1,9 @@
+{
+  "appId": "ar.carioca.anotador",
+  "appName": "Carioca y más",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "backgroundColor": "#0d5c3f"
+}
