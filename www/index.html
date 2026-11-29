@@ -352,7 +352,11 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .gtop{grid-area:top;display:flex;align-items:center;gap:8px}
 .gscore{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:13px;flex:1;min-width:0}
 @media(max-width:520px){.gscore .rep{display:none}}
-.gscore .code{background:#fff;color:var(--felt);min-width:44px;padding:2px 6px}
+.gscore .code{background:#fff;color:var(--felt);min-width:64px;padding:3px 12px;font-size:24px;line-height:1.1;border-radius:10px;letter-spacing:.08em;box-shadow:0 0 0 3px #ffd54a}
+.gct{display:inline-flex;align-items:center;gap:8px;margin-right:6px}
+.gcl{font-size:15px;font-weight:800;color:#ffd54a;line-height:1.1;white-space:nowrap}
+@media(max-width:520px){.gct{flex-basis:100%}}
+@media(max-width:380px){.gscore .code{font-size:20px;min-width:54px}.gcl{font-size:13px}}
 .gscore b{font-size:15px}
 .gnc{font-family:"Share Tech Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.7);background:#07110c;padding:2px 8px;border-radius:8px;font-size:14px}
 .gnc.off{color:#4d6b58;text-shadow:none}
@@ -367,7 +371,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .gmelds{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:rgba(0,0,0,.16);align-content:flex-start;min-height:calc(var(--mw,40px)*1.43 + 16px);--cw:var(--mw,40px)}
 .gmelds .empty{color:#cfe3d8;font-size:13px;align-self:center;padding:0 6px}
 .meld{display:flex;align-items:center;gap:2px;padding:3px 3px 3px 14px;background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:10px;position:relative;cursor:default;color:#fff;font:inherit}
-.meld .lb{position:absolute;top:3px;left:4px;font-size:10px;font-weight:800;opacity:.85}
+.meld .lb{position:absolute;top:2px;left:3px;font-size:13px;font-weight:800;background:#ffd54a;color:#1a1a1a;border-radius:5px;padding:0 5px;line-height:18px;z-index:2}
 .meld.tgt,.meld.drop{border-color:#f5b800;cursor:pointer}
 .meld.tgt{animation:pulse 1.2s infinite}
 .meld.drop{background:rgba(245,184,0,.25)}
@@ -1194,7 +1198,7 @@ function msg(){const st=G.st;if(!st)return;const P=st.players[ME],code=E.CONTRAT
 function meldHTML(m,i,tgt,tag){return `<button class="meld ${tgt?'tgt':''}" data-mi="${i}" ${tgt?'':'tabindex="-1"'} aria-label="${m.t==='P'?'Pierna':'Escalera'}${tag?' de '+esc(tag):''}"><span class="lb">${m.t}${tag?'·'+esc(tag.slice(0,1).toUpperCase()):''}</span>${m.cards.map(c=>`<span data-cid="${c.id}">${gCard(c)}</span>`).join('')}</button>`}
 function gRender(){const st=G.st;if(!st)return;const N=st.players.length,P=st.players[ME],my=st.turn===ME&&!st.handOver&&!G.busy,code=E.CONTRATOS[st.hand],run=!!(st.tk&&st.tk.since);
  const others=st.players.map((_,i)=>i).filter(i=>i!==ME);
- $('#gScore').innerHTML=`<span class="code">${code}</span><span>Mano <b>${st.hand+1}</b> de 7</span>`+`<span>Vos <b>${P.total}</b></span>`+(others.length===1?`<span>${esc(pName(others[0]).split(' ')[0])} <b>${st.players[others[0]].total}</b></span>`:'')+`<span class="gclk" id="gClock">⏱ ${fmtT(gNow())}</span><span class="gnc ${run&&st.tk.p===ME?'':'off'}" data-ptp="${ME}">Vos ${fmtT(gPt(ME))}</span><span class="rep" style="color:#cfe3d8">Reparte ${st.dealer===ME?'vos':esc(pName(st.dealer))}</span>`;
+ $('#gScore').innerHTML=`<span class="gct" title="${esc(HANDS[st.hand][1])}"><span class="code">${code}</span><span class="gcl">${code.split('').map(ch=>ch==='P'?'Pierna':'Escalera').join(' + ')}</span></span><span>Mano <b>${st.hand+1}</b> de 7</span>`+`<span>Vos <b>${P.total}</b></span>`+(others.length===1?`<span>${esc(pName(others[0]).split(' ')[0])} <b>${st.players[others[0]].total}</b></span>`:'')+`<span class="gclk" id="gClock">⏱ ${fmtT(gNow())}</span><span class="gnc ${run&&st.tk.p===ME?'':'off'}" data-ptp="${ME}">Vos ${fmtT(gPt(ME))}</span><span class="rep" style="color:#cfe3d8">Reparte ${st.dealer===ME?'vos':esc(pName(st.dealer))}</span>`;
  const wheel=[];for(let k=1;k<N;k++)wheel.push((ME+k)%N);
  $('#gOpp').className='gside ai n'+wheel.length;
  $('#gOpp').innerHTML=wheel.map(i=>{const A=st.players[i],kn=knOf(st,i),pz=kn.filter(e=>e.k==='p'),ds=kn.filter(e=>e.k==='d'),mz=kn.filter(e=>e.k==='m').length,on=st.turn===i&&!st.handOver;
@@ -1375,7 +1379,7 @@ addEventListener('pointerup',e=>endDrag(e,false));addEventListener('pointercance
 let salas=[],salaUnsub=null,msgUnsub=null,unread=0,chatOpen=false,msgsArr=[];
 const mySeat=d=>d&&Array.isArray(d.seats)?d.seats.findIndex(s=>s&&!s.bot&&s.uid&&s.uid===myId):-1;
 const cleanSeats=a=>Array.isArray(a)?a.slice(0,4).filter(s=>s&&typeof s==='object').map(s=>({uid:typeof s.uid==='string'?s.uid:'',name:cleanName(s.name)||'Jugador',bot:!!s.bot})):[];
-function myDefaultName(){const n=cleanName(names[myId]);return LS.get('car-myname','')||(n?n.split(' ')[0]:'')}
+function myDefaultName(){const n=cleanName(names[myId]);return LS.get('car-myname','')||(n?n.split(' ')[0]:'')||LS.get('car-devname','')}
 function renderLobby(){const box=$('#oList');if(!box)return;
  if(!sdb()){box.innerHTML=window.claude?'<p class="mute" style="margin:0">Para jugar online abrí esta página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">Iniciando la red WiFi…</p>';if(0)box.innerHTML='<p class="mute" style="margin:0">En esta versión de la app las mesas online todavía no están: llegan con las cuentas de usuario. Mientras tanto se puede jugar online desde la versión web en Claude.</p>';$('#oCreate').disabled=true;return}
  $('#oCreate').disabled=!myId;if(!$('#oName').value)$('#oName').value=myDefaultName();
