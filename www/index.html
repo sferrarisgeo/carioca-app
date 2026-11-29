@@ -268,6 +268,11 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 #mesa .cbwin{background:#ffd54a;color:#1a1a1a;font-size:clamp(16px,5vh,30px)}
 @media(orientation:portrait){#mesa .teams{grid-template-columns:1fr}#mesa .tts{font-size:clamp(56px,12vh,200px)}#mesa .ttn{font-size:clamp(18px,3.6vh,40px)}#mesa .fos{width:clamp(20px,4vh,56px);height:clamp(20px,4vh,56px)}#mesa .pts .btn{flex:1 0 30%;min-height:42px}}
 #mesa .fos path[stroke^="rgba"]{stroke:rgba(255,255,255,.16)}
+.tsetup{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:620px){.tsetup{grid-template-columns:1fr 1fr}}
+.ttp{font-size:13px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
+#mesa .ttp{font-size:clamp(12px,3.4vh,22px);color:rgba(255,255,255,.75)}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;background:var(--felt);color:#fff;border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:520px;margin:0 auto}
+.upd b{flex:1 1 200px}.upd .btn{background:#fff;color:var(--felt);border:0}.upd .btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
 /* generala */
 .dsheet{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
 .dsheet>div,.dsheet>button{display:flex;align-items:center;justify-content:center;border-radius:8px;font-variant-numeric:tabular-nums;min-height:0;overflow:hidden}
@@ -429,6 +434,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
     <h2>¿A qué jugamos?</h2>
     <p class="mute">Elegí el juego: cada uno tiene su reglamento, su anotador con opciones y sus estadísticas.</p>
     <div class="games" id="gameGrid"></div>
+    <p class="mute" id="verLine" style="margin-top:22px;font-size:13px;text-align:center"></p>
   </div>
 </section>
 <section class="view" id="v-greglas"></section>
@@ -1437,23 +1443,35 @@ function optVal(k){const g=GAMES[GAME];return jgSetup.opts[k]||(g.opts.find(o=>o
 function renderSetup(){const g=GAMES[GAME];if(!g||!g.type)return;const s=LS.get('car-jgs-'+GAME,null);if(s)jgSetup=s;else jgSetup={players:[],teams:g.teams?[...g.teams]:null,opts:{}};
  let h=`<h2>Nueva partida de ${g.n}</h2>`;
  h+=g.opts.map(o=>`<h3>${o.l}</h3><div class="pl" data-opt="${o.k}">${o.v.map(([v,l])=>`<button aria-pressed="${optVal(o.k)===v}" data-v="${v}">${l}</button>`).join('')}</div>`).join('');
- if(g.type==='counter'){h+=`<h3>${GAME==='mus'?'Parejas':'Equipos'}</h3><div class="box">`+[0,1].map(i=>`<label class="mute" for="tm${i}" style="display:block;margin:${i?'10px':'0'} 0 4px">${GAME==='mus'?'Pareja':'Equipo'} ${i+1}</label><input class="inp" id="tm${i}" maxlength="24" value="${esc(jgSetup.teams[i]||g.teams[i])}" style="width:100%">`).join('')+`<p class="mute" style="margin:10px 0 0">Podés poner los nombres de quienes juegan, por ejemplo "Seba y Gloria".</p></div>`}
+ if(g.type==='counter'){jgSetup.tp=jgSetup.tp||[[],[]];h+=`<h3>${GAME==='mus'?'Parejas':'Equipos'}</h3><p class="mute" style="margin:-4px 0 10px">Cargá quiénes juegan en cada lado (1, 2 o 3 personas) para llevar las estadísticas de parejas y de cada uno.</p><div class="tsetup">`+[0,1].map(i=>`<div class="box"><label class="mute" for="tm${i}" style="display:block;margin:0 0 4px">Nombre del lado</label><input class="inp" id="tm${i}" maxlength="24" value="${esc(jgSetup.teams[i]||g.teams[i])}" style="width:100%">
+  <div class="mute" style="margin:12px 0 4px">Quiénes juegan</div><ol class="seat" id="tpl${i}"></ol>
+  <form class="row" data-tf="${i}" style="flex-wrap:nowrap;margin-top:8px"><label for="tpn${i}" class="sr">Persona</label><input class="inp" id="tpn${i}" list="knownP" placeholder="Nombre" maxlength="20" autocomplete="off" style="min-width:0;flex:1"><button class="btn" type="submit">Agregar</button></form>
+  <div class="pl" id="tpk${i}" style="margin-top:8px"></div></div>`).join('')+`</div><datalist id="knownP"></datalist>`}
  else{h+=`<h3>Jugadores</h3><form id="jgAdd" class="row" style="flex-wrap:nowrap"><label for="jgName" class="sr">Nombre</label><input id="jgName" class="inp" placeholder="Nombre del jugador" maxlength="20" autocomplete="off"><button class="btn" type="submit">Agregar</button></form>
   <div class="pl" id="jgKnown" style="margin-top:10px"></div><ol class="seat" id="jgSeat" style="margin-top:10px"></ol>`}
  h+=`<div id="jgErr"></div><p><button class="btn p" id="jgStart">Empezar partida</button></p>`;
  $('#p-gnueva').innerHTML=h;renderJgSeat()}
-function renderJgSeat(){const S=$('#jgSeat');if(!S)return;const known=[...new Set([...BASE,...jgRecords().flatMap(r=>r.p||[])])].filter(n=>!jgSetup.players.some(p=>p.toLowerCase()===n.toLowerCase()));
+function knownPeople(){const s=new Set(BASE);jgRecords().forEach(r=>{(r.x&&r.x.tp?r.x.tp.flat():GAMES[r.game]&&GAMES[r.game].type==='counter'?[]:(r.p||[])).forEach(n=>s.add(n))});return [...s]}
+function renderTp(){if(!$('#tpl0'))return;const tp=jgSetup.tp,used=tp.flat().map(n=>n.toLowerCase()),known=knownPeople().filter(n=>!used.includes(n.toLowerCase()));
+ $('#knownP').innerHTML=known.map(n=>`<option value="${esc(n)}">`).join('');
+ [0,1].forEach(i=>{$('#tpl'+i).innerHTML=tp[i].length?tp[i].map((n,j)=>`<li><span class="n">${j+1}</span><b>${esc(n)}</b><button type="button" class="ib" data-tprm="${i}:${j}" aria-label="Sacar a ${esc(n)}">×</button></li>`).join(''):'<li class="empty">Nadie todavía.</li>';
+  $('#tpk'+i).innerHTML=tp[i].length>=tpMax()?'':known.slice(0,8).map(n=>`<button type="button" data-tpa="${i}" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')})}
+const tpMax=()=>GAME==='mus'?2:GAME==='truco'?(+optVal('por')||3):3;
+function addTp(i,n){n=cleanName(n);if(!n)return;const tp=jgSetup.tp;if(tp[i].length>=tpMax()||tp.flat().some(p=>p.toLowerCase()===n.toLowerCase()))return;tp[i].push(n);LS.set('car-jgs-'+GAME,jgSetup);renderTp()}
+function renderJgSeat(){renderTp();const S=$('#jgSeat');if(!S)return;const known=[...new Set([...BASE,...jgRecords().flatMap(r=>r.p||[])])].filter(n=>!jgSetup.players.some(p=>p.toLowerCase()===n.toLowerCase()));
  $('#jgKnown').innerHTML=known.map(n=>`<button type="button" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('');
  S.innerHTML=jgSetup.players.length?jgSetup.players.map((n,i)=>`<li><span class="n">${i+1}</span><b>${esc(n)}</b><button class="ib" data-rm="${i}" aria-label="Sacar a ${esc(n)}">×</button></li>`).join(''):'<li class="empty">Todavía no hay jugadores.</li>'}
-$('#p-gnueva').addEventListener('click',e=>{const o=e.target.closest('[data-opt] button');if(o){jgSetup.opts[o.parentNode.dataset.opt]=o.dataset.v;LS.set('car-jgs-'+GAME,jgSetup);o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===o));return}
+$('#p-gnueva').addEventListener('click',e=>{const o=e.target.closest('[data-opt] button');if(o){jgSetup.opts[o.parentNode.dataset.opt]=o.dataset.v;if(jgSetup.tp)jgSetup.tp=jgSetup.tp.map(a=>a.slice(0,tpMax()));LS.set('car-jgs-'+GAME,jgSetup);o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===o));renderTp();return}
  const k=e.target.closest('#jgKnown button');if(k){addJg(k.dataset.n);return}
+ const ta=e.target.closest('[data-tpa]');if(ta){addTp(+ta.dataset.tpa,ta.dataset.n);return}
+ const tr=e.target.closest('[data-tprm]');if(tr){const [i,j]=tr.dataset.tprm.split(':');jgSetup.tp[+i].splice(+j,1);LS.set('car-jgs-'+GAME,jgSetup);renderTp();return}
  const r=e.target.closest('[data-rm]');if(r){jgSetup.players.splice(+r.dataset.rm,1);renderJgSeat();return}
  if(e.target.id==='jgStart')startJg()});
-$('#p-gnueva').addEventListener('submit',e=>{if(e.target.id!=='jgAdd')return;e.preventDefault();addJg($('#jgName').value);$('#jgName').value=''});
+$('#p-gnueva').addEventListener('submit',e=>{if(e.target.dataset.tf!=null){e.preventDefault();const i=+e.target.dataset.tf;addTp(i,$('#tpn'+i).value);$('#tpn'+i).value='';$('#tpn'+i).focus();return}if(e.target.id!=='jgAdd')return;e.preventDefault();addJg($('#jgName').value);$('#jgName').value=''});
 function addJg(n){n=cleanName(n);if(!n)return;if(jgSetup.players.length>=8||jgSetup.players.some(p=>p.toLowerCase()===n.toLowerCase()))return;jgSetup.players.push(n);LS.set('car-jgs-'+GAME,jgSetup);renderJgSeat()}
 function startJg(){const g=GAMES[GAME],opts={};g.opts.forEach(o=>opts[o.k]=optVal(o.k));
  if(g.type==='counter'){const t=[0,1].map(i=>cleanName($('#tm'+i).value)||g.teams[i]);jgSetup.teams=t;LS.set('car-jgs-'+GAME,jgSetup);
-  JG={game:GAME,opts,teams:t,sc:[0,0],ju:[0,0],va:[0,0],log:[],clock:{acc:0,since:Date.now()},created:Date.now()}}
+  JG={game:GAME,opts,teams:t,tp:(jgSetup.tp||[[],[]]).map(a=>[...a]),sc:[0,0],ju:[0,0],va:[0,0],log:[],clock:{acc:0,since:Date.now()},created:Date.now()}}
  else{if(jgSetup.players.length<2){$('#jgErr').innerHTML='<div class="alert">Hacen falta al menos 2 jugadores.</div>';return}
   if(g.type==='dice')JG={game:GAME,opts,players:[...jgSetup.players],cells:jgSetup.players.map(()=>({})),sv:jgSetup.players.map(()=>({})),clock:{acc:0,since:Date.now()},created:Date.now(),x:{}};else JG={game:GAME,opts,players:[...jgSetup.players],rounds:[],adj:[],out:[],clock:{acc:0,since:Date.now()},created:Date.now(),x:{}}}
  jgSave();renderBoard();tab('gplan');if(g.type==='counter')awake(true)}
@@ -1486,12 +1504,13 @@ function renderBoard(){const P=$('#p-gplan');if(!P)return;const g=GAMES[GAME];if
 }
 /* ---- tanteador (truco / mus) ---- */
 let MESA=false,MESA_AUTO=false,BUMP=null;
+const yJoin=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
 function cInfo(){const meta=+JG.opts.meta;return GAME==='truco'?'A '+meta+(JG.opts.flor==='si'?' · con flor':' · sin flor'):'A '+meta+' · '+JG.opts.vaca+' juegos x vaca · '+JG.opts.vacas+' vacas'}
 function cTally(i){const meta=+JG.opts.meta,sc=JG.sc[i];
  if(GAME==='truco'){if(meta===30)return `<div class="tal"><div><small>malas</small><div class="tally2">${fosforos(Math.min(sc,15),15)}</div></div><div><small>buenas</small><div class="tally2">${fosforos(Math.max(0,sc-15),15)}</div></div></div>`;return `<div class="tal"><div class="tally2">${fosforos(sc,meta)}</div></div>`}
  return `<div class="tal"><div class="tally2" style="justify-content:center">${fosforos(sc,meta)}</div></div><div class="tal mus">juegos ${JG.ju[i]} · vacas ${JG.va[i]}</div>`}
 function cBoard(big){const sel=JG.sel||0;
- const team=i=>`<button class="team ${sel===i?'on':''}" data-sel="${i}" aria-pressed="${sel===i}"><span class="ttn">${esc(JG.teams[i])}</span><span class="tts ${BUMP===i?'bump':''}">${JG.sc[i]}</span>${cTally(i)}${sel===i?'<span class="tchip">anotando</span>':''}</button>`;
+ const team=i=>`<button class="team ${sel===i?'on':''}" data-sel="${i}" aria-pressed="${sel===i}"><span class="ttn">${esc(JG.teams[i])}</span>${JG.tp&&JG.tp[i]&&JG.tp[i].length?`<span class="ttp">${esc(yJoin(JG.tp[i]))}</span>`:''}<span class="tts ${BUMP===i?'bump':''}">${JG.sc[i]}</span>${cTally(i)}${sel===i?'<span class="tchip">anotando</span>':''}</button>`;
  const win=JG.win!=null?`<div class="cbwin">¡Ganó ${esc(JG.teams[JG.win])}!${big?'':' Tocá “Guardar”.'}</div>`:'';
  return `<div class="teams">${team(0)}${team(1)}</div>${win}<div class="pts">${counterBtns().map(([l,v])=>`<button class="btn ${v==='-1'?'neg':''}" data-pts="${v}" data-lbl="${esc(l)}">${l}${typeof v==='number'&&v>1&&GAME==='truco'?` <small>${v}</small>`:''}</button>`).join('')}</div>`}
 function counterPts(vs,lbl){const t=JG.sel||0,meta=+JG.opts.meta;const snap=()=>{const u=(JG.undo||[]).slice(-30);delete JG.undo;u.push(JSON.stringify(JG));JG.undo=u};
@@ -1586,7 +1605,9 @@ function jgOuts(){const t=jgTotals(),lim=+JG.opts.lim||0;return t.map(v=>lim?v>l
 function jgDone(){return JG&&JG.win!=null}
 function jgRecords(){return (window.__jgRemote||[]).concat(LS.get('car-jgrec',[]))}
 async function saveJg(){if(!JG)return;const g=GAMES[GAME];let p,win,x={};
- if(g.type==='counter'){p=[...JG.teams];const w=JG.win!=null?JG.win:(GAME==='truco'?(JG.sc[0]===JG.sc[1]?-1:JG.sc[0]>JG.sc[1]?0:1):(JG.va[0]!==JG.va[1]?(JG.va[0]>JG.va[1]?0:1):JG.ju[0]!==JG.ju[1]?(JG.ju[0]>JG.ju[1]?0:1):-1));win=w>=0?[p[w]]:[];x={sc:JG.sc,ju:JG.ju,va:JG.va,opts:JG.opts,jugadas:JG.log.length}}
+ if(g.type==='counter'&&JG.tp&&JG.tp[0].length&&JG.tp[1].length){const w=JG.win!=null?JG.win:(GAME==='truco'?(JG.sc[0]===JG.sc[1]?-1:JG.sc[0]>JG.sc[1]?0:1):(JG.va[0]!==JG.va[1]?(JG.va[0]>JG.va[1]?0:1):JG.ju[0]!==JG.ju[1]?(JG.ju[0]>JG.ju[1]?0:1):-1));
+  p=JG.tp.flat();win=w>=0?[...JG.tp[w]]:[];x={sc:JG.sc,ju:JG.ju,va:JG.va,opts:JG.opts,jugadas:JG.log.length,tp:JG.tp,teams:JG.teams,w}}
+ else if(g.type==='counter'){p=[...JG.teams];const w=JG.win!=null?JG.win:(GAME==='truco'?(JG.sc[0]===JG.sc[1]?-1:JG.sc[0]>JG.sc[1]?0:1):(JG.va[0]!==JG.va[1]?(JG.va[0]>JG.va[1]?0:1):JG.ju[0]!==JG.ju[1]?(JG.ju[0]>JG.ju[1]?0:1):-1));win=w>=0?[p[w]]:[];x={sc:JG.sc,ju:JG.ju,va:JG.va,opts:JG.opts,jugadas:JG.log.length}}
  else if(g.type==='dice'){p=[...JG.players];const t=jgTotals(),mx=Math.max(...t),w=jgWinner()||t.map((v,j)=>v===mx?j:-1).filter(j=>j>=0);win=w.map(j=>p[j]);
   x={tot:t,opts:JG.opts,gen:JG.cells.map(c=>(c.G>0?1:0)+(c.D>0?1:0)),serv:JG.x.gw!=null?JG.x.gw:null,sv:(JG.sv||[]).map(o=>Object.keys(o).length)}}
  else{p=[...JG.players];const w=jgWinner()||(()=>{const t=jgTotals();if(GAME==='escoba'){const mx=Math.max(...t);return t.map((v,j)=>v===mx?j:-1).filter(j=>j>=0)}const mn=Math.min(...t.filter((_,j)=>!JG.out[j]));return t.map((v,j)=>!JG.out[j]&&v===mn?j:-1).filter(j=>j>=0)})();win=w.map(j=>p[j]);
@@ -1602,11 +1623,28 @@ function renderGStats(){const P=$('#p-gsum');if(!P||!GAME||GAME==='carioca')retu
   extra=`<h3>Chinchones y reenganches</h3><div class="box">${tbl(['Jugador','Chinchones','Reenganches'],L.map(n=>[esc(n),ch[n]||0,re[n]||0]))}</div>`}
  if(GAME==='generala'){const sum={},cnt={},best={},gen={},sv={},gs={};R.forEach(r=>{(r.p||[]).forEach((n,j)=>{const t=r.x&&r.x.tot?r.x.tot[j]:null;if(t!=null){sum[n]=(sum[n]||0)+t;cnt[n]=(cnt[n]||0)+1;best[n]=Math.max(best[n]||0,t)}gen[n]=(gen[n]||0)+((r.x&&r.x.gen&&r.x.gen[j])||0);sv[n]=(sv[n]||0)+((r.x&&r.x.sv&&r.x.sv[j])||0);if(r.x&&r.x.serv===j)gs[n]=(gs[n]||0)+1})});
   extra=`<h3>Puntajes</h3><div class="box">${tbl(['Jugador','Promedio','Mejor','Generalas','Servidas','Gen. servidas'],L.map(n=>[esc(n),cnt[n]?Math.round(sum[n]/cnt[n]):'–',best[n]||'–',gen[n]||0,sv[n]||0,gs[n]||0]))}</div>`}
+ if(g.type==='counter'){const TR=R.filter(r=>r.x&&r.x.tp);if(TR.length){const key=a=>[...a].sort((x,y)=>x.localeCompare(y,'es')).join(' y ');
+  const pr={},mate={},vs={};TR.forEach(r=>{const tp=r.x.tp,w=r.x.w;tp.forEach((t,i)=>{const k=key(t);pr[k]=pr[k]||{j:0,g:0};pr[k].j++;if(w===i)pr[k].g++;
+   t.forEach(a=>t.forEach(b=>{if(a===b)return;const mk=a+'|'+b;mate[mk]=mate[mk]||{j:0,g:0};mate[mk].j++;if(w===i)mate[mk].g++}))});
+   const ks=tp.map(key),vk=[...ks].sort().join(' vs ');vs[vk]=vs[vk]||{a:[...ks].sort()[0],b:[...ks].sort()[1],ga:0,gb:0,e:0};const V=vs[vk];if(w<0)V.e++;else if(ks[w]===V.a)V.ga++;else V.gb++});
+  const pct=(g,j)=>j?Math.round(g/j*100)+'%':'–';
+  const PR=Object.entries(pr).filter(([k])=>k.includes(' y ')).sort((a,b)=>b[1].g-a[1].g||a[1].j-b[1].j);
+  extra+=`<h3>Parejas</h3><div class="box">${PR.length?tbl(['Pareja','Jugadas','Ganadas','%'],PR.map(([k,v])=>[esc(k),v.j,v.g,pct(v.g,v.j)])):'<span class="mute">Todavía no hay partidas en pareja.</span>'}</div>`;
+  const people=[...new Set(TR.flatMap(r=>r.x.tp.flat()))].sort((a,b)=>a.localeCompare(b,'es'));
+  const MR=Object.entries(mate).map(([k,v])=>[...k.split('|'),v]).sort((x,y)=>x[0].localeCompare(y[0],'es')||y[2].j-x[2].j);
+  extra+=`<h3>Quién juega con quién</h3><div class="box">${MR.length?tbl(['Jugador','Compañero','Juntos','Ganadas','%'],MR.map(([a,b,v])=>[esc(a),esc(b),v.j,v.g,pct(v.g,v.j)])):'<span class="mute">—</span>'}</div>`;
+  const VS=Object.values(vs).sort((a,b)=>(b.ga+b.gb+b.e)-(a.ga+a.gb+a.e));
+  extra+=`<h3>Enfrentamientos</h3><div class="box">${tbl(['Lado A','Ganó A','Ganó B','Lado B'],VS.map(v=>[esc(v.a),v.ga,v.gb,esc(v.b)]))}</div>`}}
  if(g.type==='rounds'&&GAME!=='escoba'){const cut={},rr={};R.forEach(r=>{(r.p||[]).forEach((n,j)=>{cut[n]=(cut[n]||0)+((r.x&&r.x.cortes&&r.x.cortes[j])||0);rr[n]=(rr[n]||0)+((r.x&&r.x.rondas)||0)})});
   extra+=`<h3>Cortes</h3><div class="box">${tbl(['Jugador','Cortes','Rondas','% de rondas cortadas'],L.map(n=>[esc(n),cut[n]||0,rr[n]||0,rr[n]?Math.round((cut[n]||0)/rr[n]*100)+'%':'–']))}</div>`}
  P.innerHTML=`<h2>${g.n}</h2><div class="kpi"><div><b>${R.length}</b><span>Partidas guardadas</span></div><div><b>${dur.length?fmtT(dur.reduce((a,r)=>a+r.dur,0)/dur.length):'–'}</b><span>Duración promedio</span></div></div>
   <h3>Partidas ganadas</h3><div class="box">${L.length?L.map(n=>`<div class="bar"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</b><div class="t"><div style="width:${(wins[n]||0)/mx*100}%"></div></div><span class="num"><b>${wins[n]||0}</b> <span class="mute">de ${played[n]}</span></span></div>`).join(''):'<p class="mute" style="margin:0">Todavía no hay partidas guardadas de este juego.</p>'}</div>${extra}
-  <h3>Últimas partidas</h3><div class="box">${R.slice(0,10).map(r=>`<div class="lg"><b>${esc((r.win||[]).join(' y ')||'Empate')}</b> <span class="mute">· ${esc((r.p||[]).join(', '))} · ${new Date(r.d).toLocaleDateString('es-AR')} ${r.dur?'· '+fmtT(r.dur):''}</span></div>`).join('')||'<span class="mute">—</span>'}</div>`}
+  <h3>Historial</h3><div class="box">${R.slice(0,HIST_ALL?R.length:10).map(histLine).join('')||'<span class="mute">—</span>'}${R.length>10?`<p style="margin:10px 0 0"><button class="btn" id="histMore">${HIST_ALL?'Ver menos':'Ver las '+R.length+' partidas'}</button></p>`:''}</div>`}
+let HIST_ALL=false;
+function histLine(r){const f=new Date(r.d),fd=f.toLocaleDateString('es-AR')+' '+f.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),du=r.dur?' · '+fmtT(r.dur):'';
+ if(r.x&&r.x.tp){const sc=r.x.sc||[],w=r.x.w,side=i=>`<span style="${w===i?'font-weight:800':''}">${esc(yJoin(r.x.tp[i]))}</span> ${sc[i]!=null?sc[i]:''}`;return `<div class="lg">${side(0)} <span class="mute">–</span> ${side(1)} <span class="mute">· ${w>=0?'ganó '+esc(yJoin(r.x.tp[w])):'empate'} · ${fd}${du}</span></div>`}
+ return `<div class="lg"><b>${esc((r.win||[]).join(' y ')||'Empate')}</b> <span class="mute">· ${esc((r.p||[]).join(', '))} · ${fd}${du}</span></div>`}
+document.addEventListener('click',e=>{if(e.target.id==='histMore'){HIST_ALL=!HIST_ALL;renderGStats()}});
 setInterval(()=>{if(!JG)return;const t=fmtT(clockNow(JG.clock))+(JG.clock.since?'':' ⏸');const e=$('#jgClock');if(e)e.textContent=t;const m=$('#mesaClock');if(m)m.textContent=t},1000);
 
 /* conectados y permisos */
@@ -1638,6 +1676,23 @@ $('#live').onclick=()=>show('red');
 
 /* inicio */
 renderAll();goGame(GAME);
+/* ---- actualizaciones desde GitHub ---- */
+const APP_BUILD='__APP_BUILD__',REPO='sferrarisgeo/carioca-app';
+const isApp=/^\d+$/.test(APP_BUILD);
+function verLine(msg){const e=$('#verLine');if(!e)return;e.innerHTML=(isApp?`Versión 1.0.${APP_BUILD} · <button class="lnk" id="updBtn" style="background:none;border:0;color:var(--felt);text-decoration:underline;font:inherit;cursor:pointer;padding:0">Buscar actualización</button>`:'Versión web')+(msg?`<br>${msg}`:'')}
+async function checkUpdate(manual){if(!isApp)return;if(manual)verLine('Buscando…');
+ try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(!r.ok){if(manual)verLine(r.status===404?'No pude ver las versiones: el repositorio de GitHub es privado.':'No pude consultar GitHub ('+r.status+').');return}
+  const j=await r.json(),n=+((j.tag_name||'').split('.').pop()),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+  if(n>+APP_BUILD&&a){verLine();showUpd(n,a.browser_download_url,j.body||'')}else if(manual)verLine('Tenés la última versión.')}
+ catch(e){if(manual)verLine('Sin conexión para buscar actualizaciones.')}}
+function showUpd(n,url){if($('#updBox'))return;const d=document.createElement('div');d.className='upd';d.id='updBox';d.setAttribute('role','alert');
+ d.innerHTML=`<b>Hay una versión nueva: 1.0.${n}</b><button class="btn" id="updGo">Actualizar</button><button class="btn g" id="updLater">Después</button>`;
+ d.onclick=e=>{if(e.target.id==='updLater')d.remove();if(e.target.id==='updGo'){d.innerHTML='<b>Bajando la APK… cuando termine, tocá la notificación de descarga e instalala encima. No se pierden tus datos.</b><button class="btn g" id="updLater">Cerrar</button>';location.href=url}};
+ document.body.appendChild(d)}
+document.addEventListener('click',e=>{if(e.target.id==='updBtn')checkUpdate(true)});
+verLine();setTimeout(()=>checkUpdate(false),1500);
+
 use('user').then(async u=>{user=u;if(!u)return;try{myId=await u.id()}catch(e){}try{isOwner=!!(await u.isOwner())}catch(e){}recompute();renderPeers();resolveNames([myId]);renderLobby()});
 use('room').then(r=>{room=r;if(!r){$('#devs').innerHTML=window.claude?'<p class="mute" style="margin:0">Esta vista no puede ver a los demás. Abrí la página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">En la app, ver quién está conectado llega con las cuentas de usuario. Por ahora los datos quedan en este celular.</p>';return}
  r.presence({tab:cur}).catch(()=>{});r.onPeers(ch=>{peers=ch.peers;renderPeers();syncNote();if(cur==='jugar')renderSel();resolveNames()},()=>{})});
