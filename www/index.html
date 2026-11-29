@@ -332,7 +332,10 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .seat{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:4px 10px;font-size:14px}
 .seat.bot{opacity:.8}
 .xs{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;min-width:28px;min-height:28px}
-.chat{position:fixed;left:0;right:0;bottom:0;z-index:45;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:12px 14px max(14px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.3);display:grid;gap:8px;max-height:70vh}
+.chat{position:fixed;left:0;right:0;bottom:0;z-index:45;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:12px 14px max(14px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.3);display:grid;gap:8px;max-height:70vh;bottom:var(--kb,0px);grid-template-rows:auto minmax(0,1fr) auto auto;transition:bottom .15s}
+.kbon .chat{max-height:calc(100dvh - var(--kb,0px) - 8px);padding-bottom:10px;border-radius:14px 14px 0 0}
+.kbon .chatlist{min-height:48px;max-height:none}
+.dpick{padding-bottom:var(--kb,0px)}
 .chatlist{overflow:auto;min-height:120px;max-height:40vh;display:grid;gap:6px;align-content:start}
 .cm{background:var(--chip);border-radius:12px;padding:6px 10px;max-width:85%;display:grid}
 .cm.me{justify-self:end;background:color-mix(in srgb,var(--felt) 18%,var(--card))}
@@ -1422,6 +1425,7 @@ const FRASES=['¡Bien jugado!','¡Apurate!','Me mearon','Ya casi corto','¡Qué 
 function renderChat(){const b=$('#gChatBtn');if(b)b.textContent=unread?`Chat (${unread})`:'Chat';const o=$('#oChatN');
  const L=$('#chatList');if(!L)return;L.innerHTML=msgsArr.length?msgsArr.map(m=>`<div class="cm ${m.u===myId?'me':''}"><b>${esc(cleanName(m.n)||'Alguien')}</b><span>${esc(String(m.x).slice(0,300))}</span><time>${new Date(+m.t||0).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</time></div>`).join(''):'<p class="mute" style="margin:0">Todavía no hay mensajes en esta mesa.</p>';
  if(chatOpen)L.scrollTop=L.scrollHeight}
+function setKb(h){const v=Math.max(0,Math.round(h||0));document.documentElement.style.setProperty('--kb',v+'px');document.documentElement.classList.toggle('kbon',v>0);const l=$('#chatList');if(l)setTimeout(()=>{l.scrollTop=l.scrollHeight},60)}
 function openChat(){if(!G.sala)return;chatOpen=true;unread=0;$('#chat').hidden=false;renderChat();$('#chatIn').focus()}
 function closeChat(){chatOpen=false;const c=$('#chat');if(c)c.hidden=true}
 async function sendMsg(x){x=String(x||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,300);if(!x||!db||!G.sala)return;const s=salas.find(z=>z.id===G.sala),seats=s?cleanSeats(s.seats):G.seats;const me=seats.find(z=>z.uid===myId);
@@ -1903,6 +1907,13 @@ function importData(o){if(!o||o.app!=='carioca-y-mas')throw new Error('Ese archi
 document.addEventListener('click',e=>{if(e.target.id==='xOut')shareData()});
 document.addEventListener('change',e=>{if(e.target.id!=='xIn')return;const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const r=importData(JSON.parse(rd.result));$('#xMsg').innerHTML=r.follow?`Listo: este celular quedó igual que el del administrador (${r.addG} partidas de Carioca y ${r.addJ} de otros juegos).`:`Listo: se agregaron ${r.addG} partidas de Carioca y ${r.addJ} de otros juegos.`;renderAdm();renderStats();if(GAME&&GAME!=='carioca')renderGStats();renderSaldo()}catch(err){$('#xMsg').textContent='No se pudo leer el archivo: '+err.message}e.target.value=''};rd.readAsText(f)});
 renderAdm();renderKey();renderSaldo();
+
+/* teclado: que no tape el chat ni los formularios */
+var H0=innerHeight,kbH=0;
+addEventListener('resize',()=>{if(!kbH)H0=Math.max(H0,innerHeight);else setKb(kbH-Math.max(0,H0-innerHeight))});
+addEventListener('orientationchange',()=>{H0=0;setTimeout(()=>{H0=innerHeight},400)});
+{const K=CAP().Keyboard;if(K){const on=i=>{kbH=+(i&&i.keyboardHeight)||0;setKb(kbH-Math.max(0,H0-innerHeight))};K.addListener('keyboardWillShow',on);K.addListener('keyboardDidShow',on);K.addListener('keyboardWillHide',()=>{kbH=0;setKb(0)});K.addListener('keyboardDidHide',()=>{kbH=0;setKb(0)})}
+ else if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const d=innerHeight-visualViewport.height-visualViewport.offsetTop;setKb(d>80?d:0)})}
 
 /* ---- red local: los celulares en la misma WiFi se encuentran y sincronizan ---- */
 var LAN={on:false,peers:{},me:null,err:''},lanMute=false,lanT=null;
