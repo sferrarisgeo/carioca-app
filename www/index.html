@@ -273,6 +273,16 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 #mesa .ttp{font-size:clamp(12px,3.4vh,22px);color:rgba(255,255,255,.75)}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;background:var(--felt);color:#fff;border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:520px;margin:0 auto}
 .upd b{flex:1 1 200px}.upd .btn{background:#fff;color:var(--felt);border:0}.upd .btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.lnkb{background:none;border:0;color:var(--felt);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.lg .ed{float:right;margin-left:6px}
+.dpick.big>div{max-height:92vh;overflow:auto}
+.cgrid{display:grid;gap:3px;align-items:center}
+.cgrid .inp{min-width:0;width:100%;padding:6px 4px;text-align:center;min-height:36px}
+.cgrid .ch{font-weight:700;font-size:13px}
+.cgrid .cv.cut{color:#d0263a;font-weight:800}
+.cgrid .cc{font-size:12px;font-weight:700;color:var(--mute)}
+.cgrid .ct{text-align:center;font-weight:800}
+.cchk{font-size:13px;margin-top:8px}
 /* generala */
 .dsheet{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
 .dsheet>div,.dsheet>button{display:flex;align-items:center;justify-content:center;border-radius:8px;font-variant-numeric:tabular-nums;min-height:0;overflow:hidden}
@@ -639,6 +649,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
     <h2 style="margin-top:16px" id="sttl"></h2>
     <div class="box" id="bars"></div>
     <p class="demo" id="snote"></p>
+    <h3>Partidas guardadas</h3><div id="cEdBar"></div><div class="box" id="cList"></div>
   </div>
   <div class="pane" id="p-jugadores">
     <h2>Por jugador</h2>
@@ -668,6 +679,9 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
     <label class="drop" for="file"><b>Sacá o elegí la foto de la hoja</b><br><span class="mute">Planilla de partidas o tablero de ganadas</span>
       <input type="file" id="file" accept="image/*"></label>
     <img id="prev" alt="Hoja del cuaderno elegida">
+    <div class="row" style="margin:12px 0" id="readRow"><button class="btn p" id="readGo" disabled>Leer la hoja</button><button class="btn" id="manualGo">Cargar una partida a mano</button></div>
+    <div id="readMsg"></div><div id="rev"></div>
+    <h3>Lectura automática</h3><div class="box" id="keyBox"></div>
     <div class="box">
       <ol class="steps">
         <li><div><b>Detecta las partidas</b><br><span class="mute">Bloques, iniciales de cada columna y las 7 filas de contrato.</span></div></li>
@@ -676,7 +690,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
         <li><div><b>Controla que cierre</b><br><span class="mute">Un solo corte por mano, el reparto rota y la suma coincide con el acumulado.</span></div></li>
       </ol>
     </div>
-    <p class="demo">Prototipo: la lectura automática todavía no está conectada.</p>
+    
   </div>
   <div class="pane" id="p-hist">
     <h2>Tablero de ganadas</h2>
@@ -701,6 +715,8 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
     <div class="box" id="devs"><p class="mute" style="margin:0">Buscando quién más tiene la página abierta…</p></div>
     <h3>Quién puede anotar</h3>
     <div class="box" id="perm"><p class="mute" style="margin:0">Cargando…</p></div>
+    <h3>Administrador</h3><div class="box" id="admBox"></div>
+    <h3>Pasar datos a otro celular</h3><div class="box" id="xferBox"></div>
     <h3>Jugar sin la app</h3>
     <div class="box">
       <ul class="r">
@@ -996,7 +1012,7 @@ function renderStats(){
  mine.forEach(g=>{const j=g.p.indexOf(pick);g.rows.forEach(r=>{const v=r[j];if(v===null||v===undefined)return;hands++;pts+=v;if(v===0)cuts++;worst=Math.max(worst,v)})});
  $('#kpis').innerHTML=[[mine.length,'Partidas jugadas'],[mine.filter(g=>g.win.includes(pick)).length,'Ganadas'],[hands?Math.round(pts/hands):'–','Puntos promedio por mano'],[cuts,'Veces que cortó'],[hands?Math.round(cuts/hands*100)+'%':'–','Manos cortadas'],[worst||'–','Peor mano'],[(()=>{const d=mine.filter(g=>g.dur>0);return d.length?fmtT(d.reduce((a,g)=>a+g.dur,0)/d.length):'–'})(),'Duración promedio de partida'],[(()=>{const d=mine.filter(g=>g.pt&&g.pt.length);return d.length?fmtT(d.reduce((a,g)=>a+(g.pt[g.p.indexOf(pick)]||0),0)/d.length):'–'})(),'Su tiempo jugando por partida'],[(()=>{let t=0,c=0;mine.forEach(g=>{const j=g.p.indexOf(pick);if(g.pt&&g.tc&&g.tc[j]){t+=g.pt[j]||0;c+=g.tc[j]}});return c?fmtT(t/c):'–'})(),'Promedio por turno']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')+(mine.length?'':'<p class="mute" style="grid-column:1/-1">Todavía no hay partidas guardadas de este jugador.</p>');
  const avg=HANDS.map((_,i)=>{let s=0,c=0;games.forEach(g=>(g.rows[i]||[]).forEach(v=>{if(v===null||v===undefined)return;s+=v;c++}));return c?s/c:0}),mx=Math.max(...avg,1);
- renderTimes();
+ renderTimes();renderCList();
  $('#mbars').innerHTML=games.length?HANDS.map(([c],i)=>`<div class="bar"><span class="code">${c}</span><div class="t"><div style="width:${avg[i]/mx*100}%"></div></div><span class="num"><b>${Math.round(avg[i])}</b></span></div>`).join(''):'<p class="mute">Aparece cuando guarden la primera partida.</p>'}
  const tAvg=HANDS.map((_,i)=>{const v=games.map(g=>g.handT&&g.handT[i]).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}),tMx=Math.max(...tAvg,1);
  if(tAvg.some(x=>x>0))$('#mbars').insertAdjacentHTML('beforeend','<h3>Tiempo promedio por mano</h3>'+HANDS.map(([c],i)=>`<div class="bar"><span class="code">${c}</span><div class="t"><div style="width:${tAvg[i]/tMx*100}%"></div></div><span class="num"><b>${tAvg[i]?fmtT(tAvg[i]):'–'}</b></span></div>`).join(''));
@@ -1010,8 +1026,8 @@ $('#pstat').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.
 /* cuaderno */
 const box=(n)=>`<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="14" height="14"/>${n?'<path d="M3 17 17 3"/>':''}</svg>`;
 $('#tal5').innerHTML=box(1);$('#tal1').innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M10 3v14"/></svg>';
-$('#saldo').innerHTML=BASE.map(n=>`<tr><td>${n}</td><td class="num">${HIST.g[n]??'–'}</td><td class="num">${HIST.m[n]??'–'}</td></tr>`).join('');
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=$('#prev');im.src=u;im.style.display='block'};
+
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;FOTO=f;const u=URL.createObjectURL(f);const im=$('#prev');im.src=u;im.style.display='block';$('#readGo').disabled=false;$('#readMsg').innerHTML=''};
 
 const ENGINE=(()=>{
 /* motor de carioca: reglas de la casa */
@@ -1639,9 +1655,10 @@ function renderGStats(){const P=$('#p-gsum');if(!P||!GAME||GAME==='carioca')retu
   extra+=`<h3>Cortes</h3><div class="box">${tbl(['Jugador','Cortes','Rondas','% de rondas cortadas'],L.map(n=>[esc(n),cut[n]||0,rr[n]||0,rr[n]?Math.round((cut[n]||0)/rr[n]*100)+'%':'–']))}</div>`}
  P.innerHTML=`<h2>${g.n}</h2><div class="kpi"><div><b>${R.length}</b><span>Partidas guardadas</span></div><div><b>${dur.length?fmtT(dur.reduce((a,r)=>a+r.dur,0)/dur.length):'–'}</b><span>Duración promedio</span></div></div>
   <h3>Partidas ganadas</h3><div class="box">${L.length?L.map(n=>`<div class="bar"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</b><div class="t"><div style="width:${(wins[n]||0)/mx*100}%"></div></div><span class="num"><b>${wins[n]||0}</b> <span class="mute">de ${played[n]}</span></span></div>`).join(''):'<p class="mute" style="margin:0">Todavía no hay partidas guardadas de este juego.</p>'}</div>${extra}
-  <h3>Historial</h3><div class="box">${R.slice(0,HIST_ALL?R.length:10).map(histLine).join('')||'<span class="mute">—</span>'}${R.length>10?`<p style="margin:10px 0 0"><button class="btn" id="histMore">${HIST_ALL?'Ver menos':'Ver las '+R.length+' partidas'}</button></p>`:''}</div>`}
+  <h3>Historial</h3>${editBar()}<div class="box">${R.slice(0,HIST_ALL?R.length:10).map(histLine).join('')||'<span class="mute">—</span>'}${R.length>10?`<p style="margin:10px 0 0"><button class="btn" id="histMore">${HIST_ALL?'Ver menos':'Ver las '+R.length+' partidas'}</button></p>`:''}</div>`}
 let HIST_ALL=false;
-function histLine(r){const f=new Date(r.d),fd=f.toLocaleDateString('es-AR')+' '+f.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),du=r.dur?' · '+fmtT(r.dur):'';
+function histLine(r){const ed=canEdit()?`<button class="ib ed" data-jed="${esc(r.game)}|${r.d}" aria-label="Editar partida">✎</button>`:'';return histLine0(r).replace('<div class="lg">','<div class="lg">'+ed)}
+function histLine0(r){const f=new Date(r.d),fd=f.toLocaleDateString('es-AR')+' '+f.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),du=r.dur?' · '+fmtT(r.dur):'';
  if(r.x&&r.x.tp){const sc=r.x.sc||[],w=r.x.w,side=i=>`<span style="${w===i?'font-weight:800':''}">${esc(yJoin(r.x.tp[i]))}</span> ${sc[i]!=null?sc[i]:''}`;return `<div class="lg">${side(0)} <span class="mute">–</span> ${side(1)} <span class="mute">· ${w>=0?'ganó '+esc(yJoin(r.x.tp[w])):'empate'} · ${fd}${du}</span></div>`}
  return `<div class="lg"><b>${esc((r.win||[]).join(' y ')||'Empate')}</b> <span class="mute">· ${esc((r.p||[]).join(', '))} · ${fd}${du}</span></div>`}
 document.addEventListener('click',e=>{if(e.target.id==='histMore'){HIST_ALL=!HIST_ALL;renderGStats()}});
@@ -1675,6 +1692,164 @@ async function resolveNames(extra=[]){if(!user)return;const ids=[...new Set([...
 $('#live').onclick=()=>show('red');
 
 /* inicio */
+/* ---- administrador: solo él edita ---- */
+{const h=LS.get('car-hist',null);if(h&&h.g){HIST.g=h.g;HIST.m=h.m||{}}}
+var ADM=LS.get('car-admin',null),admOpen=false,FOLLOW=LS.get('car-follow',null),FOTO=null,REV=[];
+function canEdit(){return db?!!isOwner:!!(ADM&&admOpen&&!FOLLOW)}
+async function hashPin(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('carioca:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of 'carioca:'+p)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
+function sheet(html,onClick,cls){const o=document.createElement('div');o.className='dpick'+(cls?' '+cls:'');o.innerHTML=`<div role="dialog">${html}</div>`;
+ o.addEventListener('click',e=>{if(e.target===o){o.remove();return}onClick&&onClick(e,o)});
+ o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=o.querySelector('[data-a="ok"]');if(b){e.preventDefault();b.click()}}if(e.key==='Escape')o.remove()});
+ document.body.appendChild(o);const f=o.querySelector('input,button');f&&f.focus();return o}
+function pinSheet(nu){sheet(`<b style="font-size:18px">${nu?'Crear PIN de administrador':'Desbloquear edición'}</b><p class="mute" style="margin:0">${nu?'Con este PIN solo vos vas a poder editar y borrar partidas y estadísticas en este celular. Elegí de 4 a 8 números y no lo olvides: no se puede recuperar.':'Ingresá tu PIN de administrador.'}</p>
+ <label class="sr" for="pin1">PIN</label><input class="inp" id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">${nu?'<label class="sr" for="pin2">Repetí el PIN</label><input class="inp" id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="Repetí el PIN" autocomplete="off">':''}
+ <div id="pinErr" style="color:#d0263a;min-height:18px"></div><div class="row"><button class="btn p" data-a="ok">${nu?'Guardar PIN':'Desbloquear'}</button><button class="btn" data-a="x">Cancelar</button></div>`,async(e,o)=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='x'){o.remove();return}
+  const p=o.querySelector('#pin1').value.trim(),er=o.querySelector('#pinErr');
+  if(nu){if(!/^\d{4,8}$/.test(p)){er.textContent='El PIN tiene que tener de 4 a 8 números.';return}if(p!==o.querySelector('#pin2').value.trim()){er.textContent='Los dos PIN no coinciden.';return}
+   ADM={h:await hashPin(p),dev:(ADM&&ADM.dev)||('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),since:(ADM&&ADM.since)||Date.now()};LS.set('car-admin',ADM);admOpen=true}
+  else{if(await hashPin(p)!==ADM.h){er.textContent='PIN incorrecto.';o.querySelector('#pin1').value='';return}admOpen=true}
+  o.remove();afterAdm()})}
+function afterAdm(){renderAdm();try{renderStats()}catch(e){}if(GAME&&GAME!=='carioca')renderGStats();renderSaldo()}
+function editBar(){if(canEdit())return `<p class="mute" style="margin:0 0 8px">✎ Edición habilitada${db?'':' · <button class="lnkb" data-adm="lock">Bloquear</button>'}</p>`;if(!db&&ADM&&!FOLLOW)return `<p style="margin:0 0 8px"><button class="btn" data-adm="open">🔒 Editar partidas</button></p>`;return ''}
+function renderAdm(){const B=$('#admBox');if(!B)return;let h;
+ if(db)h=isOwner?'<p style="margin:0">Sos el dueño de la página: podés editar y borrar partidas desde Estadísticas.</p>':'<p style="margin:0">Solo el dueño de la página puede editar las estadísticas.</p>';
+ else if(FOLLOW)h='<p style="margin:0">Este celular recibe los datos del administrador. Solo él puede editar las estadísticas.</p>';
+ else if(!ADM)h='<p style="margin:0 0 10px">Si este es <b>tu</b> celular, creá un PIN de administrador. Con el PIN solo vos podés editar o borrar partidas y estadísticas, y los demás celulares que reciban tus datos quedan sin poder editar.</p><button class="btn p" data-adm="new">Crear PIN de administrador</button>';
+ else if(!admOpen)h='<p style="margin:0 0 10px">Este celular es el del administrador. La edición está bloqueada.</p><button class="btn" data-adm="open">Desbloquear edición</button>';
+ else h='<p style="margin:0 0 10px">✎ Edición habilitada hasta que cierres la app. En Estadísticas aparece el lápiz al lado de cada partida.</p><div class="row"><button class="btn" data-adm="lock">Bloquear</button><button class="btn" data-adm="new">Cambiar PIN</button></div>';
+ B.innerHTML=h;renderXfer()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm;if(a==='new')pinSheet(true);if(a==='open')pinSheet(false);if(a==='lock'){admOpen=false;afterAdm()}});
+const toLocalDT=d=>{const x=new Date(d-new Date(d).getTimezoneOffset()*60000);return x.toISOString().slice(0,16)};
+const fmtD=d=>d?new Date(d).toLocaleDateString('es-AR'):'sin fecha';
+
+/* ---- editar partidas de los otros juegos ---- */
+function jgFind(key){const [gm,d]=key.split('|');return jgRecords().find(r=>r.game===gm&&String(r.d)===d)}
+async function jgPut(old,nw){const del=LS.get('car-del',[]);
+ if(old._id&&db){try{if(nw){const c={...nw};delete c._id;await db.doc('juegos/'+old._id).set(c)}else await db.doc('juegos/'+old._id).delete()}catch(e){alert('No se pudo guardar el cambio.');return}}
+ else{const a=LS.get('car-jgrec',[]),i=a.findIndex(r=>r.game===old.game&&r.d===old.d);if(i<0)return;if(nw)a[i]=nw;else a.splice(i,1);LS.set('car-jgrec',a)}
+ if(!nw||nw.d!==old.d){del.push('j|'+old.game+'|'+old.d);LS.set('car-del',del.slice(-500))}
+ renderGStats()}
+function jgEdit(key){const r=jgFind(key);if(!r||!canEdit())return;const x=r.x||{},g=GAMES[r.game]||{};
+ let sides;if(x.tp)sides=x.tp.map((t,i)=>({n:t.join(', '),v:(x.sc||[])[i],w:x.w===i}));
+ else if(g.type==='counter')sides=(r.p||[]).map((n,i)=>({n,v:(x.sc||[])[i],w:(r.win||[]).includes(n)}));
+ else sides=(r.p||[]).map((n,j)=>({n,v:(x.tot||[])[j],w:(r.win||[]).includes(n)}));
+ const lbl=x.tp?'Personas de cada lado (separadas por coma)':g.type==='counter'?'Lados':'Jugadores';
+ sheet(`<b style="font-size:18px">Editar partida de ${esc(g.n||r.game)}</b>
+  <label class="mute" for="edD">Fecha y hora</label><input class="inp" type="datetime-local" id="edD" value="${toLocalDT(r.d||Date.now())}">
+  <div class="mute">${lbl} · puntos · ¿ganó?</div><div id="edS" style="display:grid;gap:6px">${sides.map((s,i)=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><input class="inp" data-sn="${i}" value="${esc(s.n)}" style="flex:1;min-width:0" aria-label="Nombre ${i+1}"><input class="inp" data-sv="${i}" inputmode="numeric" value="${s.v??''}" style="width:70px" aria-label="Puntos ${i+1}"><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-sw="${i}" ${s.w?'checked':''}>ganó</label></div>`).join('')}</div>
+  <div class="row"><button class="btn p" data-a="ok">Guardar</button><button class="btn" data-a="x">Cancelar</button><button class="btn" data-a="del" style="color:#d0263a">Borrar partida</button></div>`,(e,o)=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='x'){o.remove();return}
+  if(a.dataset.a==='del'){if(!a.dataset.arm){a.dataset.arm=1;a.textContent='¿Borrar? Tocá de nuevo';return}o.remove();jgPut(r,null);return}
+  const names=sides.map((_,i)=>o.querySelector(`[data-sn="${i}"]`).value.trim()),vals=sides.map((_,i)=>{const v=o.querySelector(`[data-sv="${i}"]`).value.trim();return v===''?null:+v||0}),ws=sides.map((_,i)=>o.querySelector(`[data-sw="${i}"]`).checked);
+  const dv=o.querySelector('#edD').value,d=dv?new Date(dv).getTime():r.d;const nw=JSON.parse(JSON.stringify(r));delete nw._id;nw.d=d;nw.x=nw.x||{};nw.ed=Date.now();
+  if(x.tp){nw.x.tp=names.map(n=>n.split(/,| y /).map(cleanName).filter(Boolean));nw.p=nw.x.tp.flat();nw.x.sc=vals.map(v=>v||0);const wi=ws.map((w,i)=>w?i:-1).filter(i=>i>=0);nw.x.w=wi.length===1?wi[0]:-1;nw.win=nw.x.w>=0?[...nw.x.tp[nw.x.w]]:[]}
+  else{nw.p=names.map(cleanName);if(g.type==='counter')nw.x.sc=vals.map(v=>v||0);else nw.x.tot=vals;nw.win=nw.p.filter((_,i)=>ws[i])}
+  o.remove();jgPut(r,nw)},'big')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jed]');if(b)jgEdit(b.dataset.jed)});
+
+/* ---- planilla de carioca editable (editar, fotos y carga a mano) ---- */
+function cTot(g,j){return (g.rows||[]).reduce((a,r)=>a+((r&&r[j])||0),0)+((g.base||[])[j]||0)}
+function cWin(g){const t=g.p.map((_,j)=>cTot(g,j)),mn=Math.min(...t);return g.p.filter((_,j)=>t[j]===mn)}
+function cChecks(g){const m=[];HANDS.forEach(([c],i)=>{const r=g.rows[i]||[],pl=r.filter(v=>v!=null);if(!pl.length)m.push(`${c}: está vacía`);else{const z=r.filter(v=>v===0).length;if(z===0)m.push(`${c}: nadie cortó`);if(z>1)m.push(`${c}: hay ${z} cortes`)}});return m}
+function cGrid(g,k){const N=g.p.length;return `<div class="cgrid" data-cg="${k}" style="grid-template-columns:44px repeat(${N},minmax(0,1fr))"><div></div>${g.p.map((n,j)=>`<input class="inp ch" data-cp="${j}" value="${esc(n)}" list="cKnown" aria-label="Jugador ${j+1}">`).join('')}
+  ${HANDS.map(([c],i)=>`<div class="cc">${c}</div>`+g.p.map((_,j)=>{const v=(g.rows[i]||[])[j];return `<input class="inp cv ${v===0?'cut':''}" data-ci="${i}" data-cj="${j}" inputmode="numeric" value="${v==null?'':v}" aria-label="${c} ${esc(g.p[j])}">`}).join('')).join('')}
+  <div class="cc"><b>Total</b></div>${g.p.map((_,j)=>`<div class="ct" data-ct="${j}">${cTot(g,j)}</div>`).join('')}</div>
+  <div class="cchk" data-ck="${k}">${cMsg(g)}</div><datalist id="cKnown">${[...new Set([...BASE,...games.flatMap(x=>x.p)])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
+function cMsg(g){const m=cChecks(g),w=cWin(g);return (m.length?`<span style="color:#d0263a">Revisar: ${m.join(' · ')}</span><br>`:'<span style="color:var(--felt)">✓ Cada mano tiene un corte.</span><br>')+`Gana: <b>${esc(w.join(' y '))}</b> (menos puntos)`}
+function cRead(box,g){box.querySelectorAll('[data-cp]').forEach(e=>{g.p[+e.dataset.cp]=cleanName(e.value)||g.p[+e.dataset.cp]});
+ box.querySelectorAll('[data-ci]').forEach(e=>{const v=e.value.trim().replace('–','0').replace('-','0');g.rows[+e.dataset.ci][+e.dataset.cj]=v===''?null:Math.max(0,+v||0)})}
+function cLive(box,g){cRead(box,g);box.querySelectorAll('[data-ct]').forEach(e=>e.textContent=cTot(g,+e.dataset.ct));box.querySelectorAll('[data-ci]').forEach(e=>e.classList.toggle('cut',e.value.trim()==='0'||e.value.trim()==='-'||e.value.trim()==='–'));const c=box.parentNode.querySelector('.cchk')||box.querySelector('.cchk');if(c)c.innerHTML=cMsg(g)}
+function cClean(g){const o=okGame({...g,win:cWin(g)});if(!o)return null;o.src=g.src||'app';if(g.dl)o.dl=g.dl;if(g.ed)o.ed=g.ed;const keep=['dur','pt','tc','tm','ph','handT'];keep.forEach(k=>{if(g[k]!=null)o[k]=g[k]});delete o.id;return o}
+async function cStore(g,idx){const c=cClean(g);if(!c)return false;
+ if(db){try{if(idx!=null&&games[idx]&&games[idx].id)await db.doc('partidas/'+games[idx].id).set(c);else await db.collection('partidas').add(c)}catch(e){return false}}
+ else{if(idx!=null)games[idx]=c;else games.push(c);games.sort((a,b)=>(b.d||0)-(a.d||0));LS.set('car-games2',games)}return true}
+var C_ALL=false;
+function renderCList(){const L=$('#cList');if(!L)return;$('#cEdBar').innerHTML=editBar();const ce=canEdit();
+ L.innerHTML=games.length?games.slice(0,C_ALL?games.length:10).map((g,i)=>`<div class="lg">${ce?`<button class="ib ed" data-ced="${i}" aria-label="Editar partida">✎</button>`:''}<b>${esc((g.win||[]).join(' y ')||'—')}</b> <span class="mute">· ${esc(g.p.join(', '))} · ${fmtD(g.d)}${g.src==='cuaderno'?' · del cuaderno':''}${g.dur?' · '+fmtT(g.dur):''}</span></div>`).join('')+(games.length>10?`<p style="margin:10px 0 0"><button class="btn" id="cMore">${C_ALL?'Ver menos':'Ver las '+games.length+' partidas'}</button></p>`:''):'<span class="mute">Todavía no hay partidas guardadas.</span>'}
+function cEdit(i){const g0=games[i];if(!g0||!canEdit())return;const g=JSON.parse(JSON.stringify(g0));g.rows=HANDS.map((_,k)=>(g.rows[k]||g.p.map(()=>null)).slice());
+ const o=sheet(`<b style="font-size:18px">Editar partida de Carioca</b><div class="row" style="gap:10px;align-items:center"><label class="mute" for="cD">Fecha</label><input class="inp" type="date" id="cD" value="${g.d?toLocalDT(g.d).slice(0,10):''}"><span class="mute" style="font-size:12px">vacía = sin fecha</span></div>
+  <div id="cBox">${cGrid(g,'e')}</div><div class="row"><button class="btn p" data-a="ok">Guardar</button><button class="btn" data-a="x">Cancelar</button><button class="btn" data-a="del" style="color:#d0263a">Borrar partida</button></div>`,async(e,o)=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='x'){o.remove();return}
+  if(a.dataset.a==='del'){if(!a.dataset.arm){a.dataset.arm=1;a.textContent='¿Borrar? Tocá de nuevo';return}o.remove();
+   if(db&&g0.id){try{await db.doc('partidas/'+g0.id).delete()}catch(e){}}else{games.splice(i,1);LS.set('car-games2',games)}const del=LS.get('car-del',[]);del.push(cKey(g0));LS.set('car-del',del.slice(-500));renderStats();return}
+  cRead(o.querySelector('#cBox'),g);const dv=o.querySelector('#cD').value;const old=cKey(g0);g.d=dv?new Date(dv+'T12:00').getTime()+(g0.d?new Date(g0.d).getHours()*0:0):0;if(g0.d&&dv&&toLocalDT(g0.d).slice(0,10)===dv)g.d=g0.d;g.ed=Date.now();
+  if(!(await cStore(g,i))){alert('No se pudo guardar.');return}if(cKey(g)!==old){const del=LS.get('car-del',[]);del.push(old);LS.set('car-del',del.slice(-500))}o.remove();renderStats()},'big');
+ o.addEventListener('input',()=>cLive(o.querySelector('#cBox'),g))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ced]');if(b)cEdit(+b.dataset.ced);if(e.target.id==='cMore'){C_ALL=!C_ALL;renderCList()}});
+const cKey=g=>'c|'+(g.d||0)+'|'+g.p.join(',')+'|'+(g.rows||[]).map(r=>(r||[]).join('.')).join('/');
+
+/* ---- saldo del tablero (editable por el administrador) ---- */
+function renderSaldo(){const T=$('#saldo');if(!T)return;const ce=canEdit(),names=[...new Set([...BASE,...Object.keys(HIST.g),...Object.keys(HIST.m)])];
+ T.innerHTML=names.map(n=>`<tr><td>${esc(n)}</td>${['g','m'].map(k=>`<td class="num">${ce?`<input class="inp" data-hs="${k}|${esc(n)}" inputmode="numeric" value="${HIST[k][n]??''}" style="width:72px;text-align:right" aria-label="${k==='g'?'Grupo':'Mano a mano'} ${esc(n)}">`:(HIST[k][n]??'–')}</td>`).join('')}</tr>`).join('')+(ce?`<tr><td colspan="3"><button class="btn p" id="hsSave">Guardar saldo</button> <span class="mute" id="hsMsg"></span></td></tr>`:'')}
+document.addEventListener('click',e=>{if(e.target.id!=='hsSave'||!canEdit())return;$$('[data-hs]').forEach(i=>{const [k,n]=i.dataset.hs.split('|'),v=i.value.trim();if(v==='')delete HIST[k][n];else HIST[k][n]=Math.max(0,+v||0)});HIST.ed=Date.now();LS.set('car-hist',HIST);if(db)db.doc('config/hist').set(HIST).catch(()=>{});$('#hsMsg').textContent='Guardado.';renderStats()});
+
+/* ---- leer hojas del cuaderno ---- */
+const AKEY=()=>LS.get('car-akey','');
+function renderKey(){const B=$('#keyBox');if(!B)return;const k=AKEY();
+ B.innerHTML=k?`<p style="margin:0 0 10px">✓ Clave de Claude guardada en este celular (termina en …${esc(k.slice(-4))}). Cada hoja leída cuesta unos centavos de dólar en tu cuenta de Anthropic.</p><button class="btn" id="keyDel">Borrar la clave</button>`:
+ `<p style="margin:0 0 10px">Para que la app lea sola las hojas escritas a mano usa Claude. Pegá tu clave de API de Anthropic (empieza con <b>sk-ant-</b>); la sacás en console.anthropic.com → API Keys. Queda guardada solo en este celular.</p><form id="keyF" class="row" style="flex-wrap:nowrap"><label class="sr" for="keyIn">Clave de API</label><input class="inp" id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:1;min-width:0"><button class="btn p" type="submit">Guardar</button></form><p class="mute" style="margin:10px 0 0">Sin clave igual podés pasar las hojas con <b>Cargar una partida a mano</b>.</p>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='keyF')return;e.preventDefault();const v=$('#keyIn').value.trim();if(!/^sk-ant-/.test(v)){alert('La clave tiene que empezar con sk-ant-');return}LS.set('car-akey',v);renderKey()});
+document.addEventListener('click',e=>{if(e.target.id==='keyDel'){LS.set('car-akey','');renderKey()}if(e.target.id==='readGo')readSheet();if(e.target.id==='manualGo')manualSheet();
+ const rd=e.target.closest('[data-rdel]');if(rd){REV.splice(+rd.dataset.rdel,1);renderRev()}const ra=e.target.closest('[data-radd]');if(ra){const g=REV[+ra.dataset.radd];if(g.p.length<6){g.p.push('?');g.rows.forEach(r=>r.push(null));renderRev()}}const rr=e.target.closest('[data-rrm]');if(rr){const g=REV[+rr.dataset.rrm];if(g.p.length>2){g.p.pop();g.rows.forEach(r=>r.pop());renderRev()}}
+ if(e.target.id==='revSave')saveRev()});
+function imgB64(f){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const M=1800,sc=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=ko;im.src=URL.createObjectURL(f)})}
+const CUAD_PROMPT=`Esta es una foto de una hoja de cuaderno donde anotamos partidas del juego de cartas Carioca, escrita a mano con lapicero. Formato:
+- Margen izquierdo: los 7 contratos en orden: PE, PP, EE, PPE, EEP, PPP, EEE (una fila cada uno).
+- Cada partida es un bloque con una columna por jugador (2, 3 o 4), encabezada por la inicial. Iniciales: S = Seba, G = Gloria, V = Víctor, E = Enzo. Si aparece otra inicial o nombre, usalo tal cual.
+- Puede haber varias partidas por hoja: lado a lado (separadas por líneas verticales) y en bloques hacia abajo (separados por líneas horizontales).
+- En cada casillero el número grande son los puntos de esa mano. A veces hay un número chico arriba con el acumulado: NO lo uses como puntos de la mano.
+- Un 0 o un guion "–" significa que ese jugador cortó en esa mano: anotalo como 0. En cada mano corta exactamente un jugador.
+- Un puntito sobre un número indica quién repartió esa mano.
+- La última fila o un número en círculo es el total; el círculo marca al ganador (el de menos puntos). No lo pongas como mano.
+- Si hay tachones, usá el valor final que quedó. Si una casilla está vacía o el jugador no jugó esa mano, poné null.
+- Si hay una fecha escrita para la partida o la hoja, devolvela como AAAA-MM-DD; si no, null.
+Respondé SOLO con JSON válido, sin texto extra, con esta forma:
+{"partidas":[{"fecha":null,"jugadores":["Seba","Gloria"],"manos":[[10,0],[0,25],[5,0],[0,30],[45,0],[0,20],[0,60]],"reparte":[0,1,0,1,0,1,0],"dudas":"casilleros que no se leen bien"}]}
+"manos" tiene siempre 7 filas (PE a EEE) y cada fila un valor por jugador en el mismo orden que "jugadores". "reparte" es el índice del jugador con el puntito en cada mano, o null.`;
+async function readSheet(){if(!FOTO)return;const k=AKEY();const M=$('#readMsg');if(!k){M.innerHTML='<div class="alert">Primero guardá tu clave de Claude en <b>Lectura automática</b>, más abajo. O usá <b>Cargar una partida a mano</b>.</div>';$('#keyBox').scrollIntoView({behavior:'smooth'});return}
+ M.innerHTML='<p class="mute">Leyendo la hoja… puede tardar unos 20 segundos.</p>';$('#readGo').disabled=true;
+ try{const b64=await imgB64(FOTO);const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:CUAD_PROMPT}]}]})});
+  const j=await r.json();if(!r.ok)throw new Error(j&&j.error&&j.error.message||('Error '+r.status));
+  const t=(j.content||[]).map(c=>c.text||'').join(''),js=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+  const P=(js.partidas||[]).map(pt=>{const p=(pt.jugadores||[]).map(cleanName).filter(Boolean);if(p.length<2)return null;const rows=HANDS.map((_,i)=>p.map((_,j)=>{const v=((pt.manos||[])[i]||[])[j];return v==null||v===''?null:Math.max(0,+v||0)}));
+   let d=0;if(pt.fecha&&/^\d{4}-\d{2}-\d{2}$/.test(pt.fecha))d=new Date(pt.fecha+'T12:00').getTime();return {p,rows,base:p.map(()=>0),d,src:'cuaderno',dl:Array.isArray(pt.reparte)?pt.reparte.slice(0,7).map(v=>v==null?null:+v):null,dudas:pt.dudas||''}}).filter(Boolean);
+  if(!P.length){M.innerHTML='<div class="alert">No encontré partidas en la foto. Probá con una foto más derecha y con buena luz, o cargala a mano.</div>';return}
+  REV=REV.concat(P);M.innerHTML=`<p style="color:var(--felt)">Leí ${P.length} partida${P.length>1?'s':''}. Revisá cada una, corregí lo que haga falta y tocá <b>Guardar</b>.</p>`;renderRev()}
+ catch(e){M.innerHTML=`<div class="alert">No se pudo leer la hoja: ${esc(String(e.message||e))}</div>`}finally{$('#readGo').disabled=false}}
+function manualSheet(){const s=setup&&setup.players&&setup.players.length>=2?setup.players.slice(0,4):['Seba','Gloria'];REV.push({p:[...s],rows:HANDS.map(()=>s.map(()=>null)),base:s.map(()=>0),d:0,src:'cuaderno'});renderRev();$('#rev').lastElementChild.scrollIntoView({behavior:'smooth'})}
+function renderRev(){const R=$('#rev');if(!R)return;if(!REV.length){R.innerHTML='';return}
+ R.innerHTML=REV.map((g,k)=>`<div class="box revc" data-rk="${k}"><div class="row" style="justify-content:space-between;align-items:center"><b>Partida ${k+1}</b><span><button class="btn" data-radd="${k}" title="Agregar jugador">+ jugador</button> <button class="btn" data-rrm="${k}" title="Sacar el último jugador">− jugador</button></span></div>
+  <div class="row" style="gap:10px;align-items:center;margin:8px 0"><label class="mute" for="rd${k}">Fecha</label><input class="inp" type="date" id="rd${k}" data-rd="${k}" value="${g.d?toLocalDT(g.d).slice(0,10):''}"><span class="mute" style="font-size:12px">vacía = sin fecha</span></div>
+  ${g.dudas?`<p class="mute" style="margin:0 0 8px">Dudas de la lectura: ${esc(g.dudas)}</p>`:''}<div class="cbx">${cGrid(g,k)}</div><p style="margin:8px 0 0"><button class="btn" data-rdel="${k}" style="color:#d0263a">Descartar esta partida</button></p></div>`).join('')+
+  `<p><button class="btn p" id="revSave">Guardar ${REV.length} partida${REV.length>1?'s':''}</button></p><p class="mute">Las partidas del cuaderno suman a puntos, cortes y estadísticas por mano, pero no vuelven a sumar ganadas, porque esas ya están en el tablero de cuadraditos.</p>`}
+document.addEventListener('input',e=>{const c=e.target.closest('.revc');if(!c)return;const k=+c.dataset.rk,g=REV[k];if(e.target.dataset.rd!=null){const v=e.target.value;g.d=v?new Date(v+'T12:00').getTime():0;return}cLive(c.querySelector('.cbx'),g)});
+async function saveRev(){let ok=0;for(const g of [...REV]){$$('.revc').forEach(c=>{if(REV[+c.dataset.rk]===g)cRead(c.querySelector('.cbx'),g)});if(await cStore(g,null)){ok++;REV.splice(REV.indexOf(g),1)}}
+ renderRev();$('#readMsg').innerHTML=`<p style="color:var(--felt)">${ok===1?"Se guardó 1 partida":"Se guardaron "+ok+" partidas"}. Las ves en Estadísticas → Partidas guardadas.</p>`;renderStats()}
+
+/* ---- pasar datos entre celulares ---- */
+function renderXfer(){const B=$('#xferBox');if(!B)return;if(db){B.innerHTML='<p style="margin:0">En esta página las partidas ya se comparten solas entre todos.</p>';return}
+ B.innerHTML=`<p style="margin:0 0 10px">${ADM?'Mandá tus datos a los demás celulares (por WhatsApp, Bluetooth o Compartir con Nearby). Al recibirlos, ven tus mismas estadísticas y quedan sin poder editar.':'Mandá las partidas de este celular a otro, o recibí las de otro celular. Si recibís los datos del administrador, este celular queda igual que el suyo.'}</p>
+  <div class="row"><button class="btn p" id="xOut">Compartir mis datos</button><label class="btn" for="xIn" style="cursor:pointer">Recibir datos</label><input type="file" id="xIn" hidden></div><div id="xMsg" class="mute" style="margin-top:8px"></div>`}
+function exportData(){return {app:'carioca-y-mas',v:1,at:Date.now(),from:ADM?ADM.dev:(LS.get('car-dev',null)||(()=>{const d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);LS.set('car-dev',d);return d})()),adm:ADM?ADM.dev:FOLLOW,games,jg:LS.get('car-jgrec',[]),hist:HIST,del:LS.get('car-del',[])}}
+async function shareData(){const txt=JSON.stringify(exportData()),name='carioca-datos-'+new Date().toISOString().slice(0,10)+'.json',C=CAP();
+ try{if(C.Filesystem&&C.Share){const w=await C.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await C.Share.share({title:'Datos de Carioca y más',text:'Abrí la app → Red → Recibir datos y elegí este archivo.',url:w.uri,dialogTitle:'Mandar los datos'});$('#xMsg').textContent='Listo. En el otro celular: Red → Recibir datos.';return}}catch(e){if(/cancel/i.test(String(e)))return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#xMsg').textContent='Se bajó el archivo '+name+'.'}
+function importData(o){if(!o||o.app!=='carioca-y-mas')throw new Error('Ese archivo no es de la app.');
+ const del=new Set([...(LS.get('car-del',[])),...(o.del||[])]),fromAdm=o.adm&&o.from===o.adm,iAmAdm=!!ADM;
+ const ok=(o.games||[]).map(okGame).filter(Boolean).map(g=>{const x=(o.games.find(y=>y.d===g.d&&y.p.join()===g.p.join())||{});['dur','pt','tc','tm','ph','handT','src','dl','ed'].forEach(k=>{if(x[k]!=null)g[k]=x[k]});delete g.id;return g});
+ const jg=(o.jg||[]).filter(r=>r&&r.game&&Array.isArray(r.p));let addG=0,addJ=0;
+ if(fromAdm&&!iAmAdm){FOLLOW=o.adm;LS.set('car-follow',FOLLOW);
+  const keepG=games.filter(g=>!ok.some(x=>x.d===g.d&&x.p.join()===g.p.join())&&!del.has(cKey(g)));addG=ok.length;games=ok.concat(keepG).filter(g=>!del.has(cKey(g)));
+  const myJ=LS.get('car-jgrec',[]),keepJ=myJ.filter(r=>!jg.some(x=>x.game===r.game&&x.d===r.d)&&!del.has('j|'+r.game+'|'+r.d));addJ=jg.length;LS.set('car-jgrec',jg.concat(keepJ).filter(r=>!del.has('j|'+r.game+'|'+r.d)).sort((a,b)=>b.d-a.d));
+  if(o.hist&&o.hist.g){Object.assign(HIST,o.hist);LS.set('car-hist',HIST)}}
+ else{const myDel=new Set(LS.get('car-del',[]));ok.forEach(g=>{if(!games.some(x=>x.d===g.d&&x.p.join()===g.p.join())&&!myDel.has(cKey(g))){games.push(g);addG++}});
+  const myJ=LS.get('car-jgrec',[]);jg.forEach(r=>{if(!myJ.some(x=>x.game===r.game&&x.d===r.d)&&!myDel.has('j|'+r.game+'|'+r.d)){myJ.push(r);addJ++}});LS.set('car-jgrec',myJ.sort((a,b)=>b.d-a.d))}
+ games.sort((a,b)=>(b.d||0)-(a.d||0));LS.set('car-games2',games);LS.set('car-del',[...del].slice(-500));
+ return {addG,addJ,follow:fromAdm&&!iAmAdm}}
+document.addEventListener('click',e=>{if(e.target.id==='xOut')shareData()});
+document.addEventListener('change',e=>{if(e.target.id!=='xIn')return;const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const r=importData(JSON.parse(rd.result));$('#xMsg').innerHTML=r.follow?`Listo: este celular quedó igual que el del administrador (${r.addG} partidas de Carioca y ${r.addJ} de otros juegos).`:`Listo: se agregaron ${r.addG} partidas de Carioca y ${r.addJ} de otros juegos.`;renderAdm();renderStats();if(GAME&&GAME!=='carioca')renderGStats();renderSaldo()}catch(err){$('#xMsg').textContent='No se pudo leer el archivo: '+err.message}e.target.value=''};rd.readAsText(f)});
+renderAdm();renderKey();renderSaldo();
 renderAll();goGame(GAME);
 /* ---- actualizaciones desde GitHub ---- */
 const APP_BUILD='__APP_BUILD__',REPO='sferrarisgeo/carioca-app';
@@ -1694,7 +1869,7 @@ document.addEventListener('click',e=>{if(e.target.id==='updBtn')checkUpdate(true
 verLine();setTimeout(()=>checkUpdate(false),1500);
 
 use('user').then(async u=>{user=u;if(!u)return;try{myId=await u.id()}catch(e){}try{isOwner=!!(await u.isOwner())}catch(e){}recompute();renderPeers();resolveNames([myId]);renderLobby()});
-use('room').then(r=>{room=r;if(!r){$('#devs').innerHTML=window.claude?'<p class="mute" style="margin:0">Esta vista no puede ver a los demás. Abrí la página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">En la app, ver quién está conectado llega con las cuentas de usuario. Por ahora los datos quedan en este celular.</p>';return}
+use('room').then(r=>{room=r;if(!r){$('#devs').innerHTML=window.claude?'<p class="mute" style="margin:0">Esta vista no puede ver a los demás. Abrí la página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">En la app, los celulares todavía no se conectan solos: cada uno guarda sus datos. Para pasar las partidas de un celular a otro usá <b>Pasar datos a otro celular</b>, acá abajo.</p>';if(0)$('#devs').innerHTML='<p class="mute" style="margin:0">En la app, ver quién está conectado llega con las cuentas de usuario. Por ahora los datos quedan en este celular.</p>';return}
  r.presence({tab:cur}).catch(()=>{});r.onPeers(ch=>{peers=ch.peers;renderPeers();syncNote();if(cur==='jugar')renderSel();resolveNames()},()=>{})});
 use('db').then(d=>{db=d;recompute();if(!d)return;
  const timer=setTimeout(()=>{if(!shared)$('#mesaNote').textContent='No se pudo conectar a la mesa compartida todavía.'},10000);
@@ -1707,7 +1882,7 @@ use('db').then(d=>{db=d;recompute();if(!d)return;
   if(cur==='stats')renderStats();renderSel()},()=>{});
  d.collection('salas').orderBy('upd','desc').limit(30).onSnapshot(sn=>{salas=sn.docs.map(x=>({id:x.id,...x.data()}));renderLobby();
   if(myId&&!G.sala){const mine=salas.find(x=>x.status!=='fin'&&cleanSeats(x.seats).some(z=>!z.bot&&z.uid===myId));if(mine)watchSala(mine.id)}},()=>{});
- d.collection('juegos').orderBy('d','desc').limit(500).onSnapshot(sn=>{window.__jgRemote=sn.docs.map(x=>x.data());if(cur==='gstats')renderGStats();if(cur==='ganotar')renderJgSeat()},()=>{});
+ d.collection('juegos').orderBy('d','desc').limit(500).onSnapshot(sn=>{window.__jgRemote=sn.docs.map(x=>({...x.data(),_id:x.id}));if(cur==='gstats')renderGStats();if(cur==='ganotar')renderJgSeat()},()=>{});
  d.doc('config/permisos').onSnapshot(s=>{const v=s.exists&&s.data();perm=v&&Array.isArray(v.ids)?v.ids.filter(x=>typeof x==='string').slice(0,50):[];recompute();renderPeers();resolveNames()},()=>{});
 });
 }
