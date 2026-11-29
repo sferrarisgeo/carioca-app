@@ -276,6 +276,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .lnkb{background:none;border:0;color:var(--felt);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .lg .ed{float:right;margin-left:6px}
 .dpick.big>div{max-height:92vh;overflow:auto}
+.dpick.updc{align-items:center;padding:16px}.dpick.updc>div{border-radius:18px}
 .cgrid{display:grid;gap:3px;align-items:center}
 .cgrid .inp{min-width:0;width:100%;padding:6px 4px;text-align:center;min-height:36px}
 .cgrid .ch{font-weight:700;font-size:13px}
@@ -1829,11 +1830,11 @@ async function saveRev(){let ok=0;for(const g of [...REV]){$$('.revc').forEach(c
 
 /* ---- pasar datos entre celulares ---- */
 function renderXfer(){const B=$('#xferBox');if(!B)return;if(db){B.innerHTML='<p style="margin:0">En esta página las partidas ya se comparten solas entre todos.</p>';return}
- B.innerHTML=`<p style="margin:0 0 10px">${ADM?'Mandá tus datos a los demás celulares (por WhatsApp, Bluetooth o Compartir con Nearby). Al recibirlos, ven tus mismas estadísticas y quedan sin poder editar.':'Mandá las partidas de este celular a otro, o recibí las de otro celular. Si recibís los datos del administrador, este celular queda igual que el suyo.'}</p>
+ B.innerHTML=`<p style="margin:0 0 10px">${lanP()?'Si están en la misma WiFi se sincronizan solos (mirá <b>Conectados ahora</b>). Esto es para pasar los datos sin WiFi: ':''}${ADM?'Mandá tus datos a los demás celulares (por WhatsApp, Bluetooth o Compartir con Nearby). Al recibirlos, ven tus mismas estadísticas y quedan sin poder editar.':'Mandá las partidas de este celular a otro, o recibí las de otro celular. Si recibís los datos del administrador, este celular queda igual que el suyo.'}</p>
   <div class="row"><button class="btn p" id="xOut">Compartir mis datos</button><label class="btn" for="xIn" style="cursor:pointer">Recibir datos</label><input type="file" id="xIn" hidden></div><div id="xMsg" class="mute" style="margin-top:8px"></div>`}
 function exportData(){return {app:'carioca-y-mas',v:1,at:Date.now(),from:ADM?ADM.dev:(LS.get('car-dev',null)||(()=>{const d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);LS.set('car-dev',d);return d})()),adm:ADM?ADM.dev:FOLLOW,games,jg:LS.get('car-jgrec',[]),hist:HIST,del:LS.get('car-del',[])}}
 async function shareData(){const txt=JSON.stringify(exportData()),name='carioca-datos-'+new Date().toISOString().slice(0,10)+'.json',C=CAP();
- try{if(C.Filesystem&&C.Share){const w=await C.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await C.Share.share({title:'Datos de Carioca y más',text:'Abrí la app → Red → Recibir datos y elegí este archivo.',url:w.uri,dialogTitle:'Mandar los datos'});$('#xMsg').textContent='Listo. En el otro celular: Red → Recibir datos.';return}}catch(e){if(/cancel/i.test(String(e)))return}
+ try{if(C.Filesystem&&C.Share){const w=await C.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await C.Share.share({title:'Datos de Carioca y más',text:'Abrí la app → Red → Recibir datos y elegí este archivo.',url:w.uri,dialogTitle:'Mandar los datos'});$('#xMsg').textContent='Listo. En el otro celular: Red → Recibir datos.';return}}catch(e){if(/cancel/i.test(String(e)))return;$('#xMsg').textContent='No se pudo abrir Compartir: '+(e.message||e);return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('#xMsg').textContent='Se bajó el archivo '+name+'.'}
 function importData(o){if(!o||o.app!=='carioca-y-mas')throw new Error('Ese archivo no es de la app.');
  const del=new Set([...(LS.get('car-del',[])),...(o.del||[])]),fromAdm=o.adm&&o.from===o.adm,iAmAdm=!!ADM;
@@ -1850,6 +1851,41 @@ function importData(o){if(!o||o.app!=='carioca-y-mas')throw new Error('Ese archi
 document.addEventListener('click',e=>{if(e.target.id==='xOut')shareData()});
 document.addEventListener('change',e=>{if(e.target.id!=='xIn')return;const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const r=importData(JSON.parse(rd.result));$('#xMsg').innerHTML=r.follow?`Listo: este celular quedó igual que el del administrador (${r.addG} partidas de Carioca y ${r.addJ} de otros juegos).`:`Listo: se agregaron ${r.addG} partidas de Carioca y ${r.addJ} de otros juegos.`;renderAdm();renderStats();if(GAME&&GAME!=='carioca')renderGStats();renderSaldo()}catch(err){$('#xMsg').textContent='No se pudo leer el archivo: '+err.message}e.target.value=''};rd.readAsText(f)});
 renderAdm();renderKey();renderSaldo();
+
+/* ---- red local: los celulares en la misma WiFi se encuentran y sincronizan ---- */
+var LAN={on:false,peers:{},me:null,err:''},lanMute=false,lanT=null;
+function lanP(){return CAP().LanSync}
+function myLabel(){return LS.get('car-devname','')||(ADM?'Celular de '+(BASE[0]||'administrador'):'Celular')}
+{const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(!lanMute&&/^car-(games2|jgrec|hist|del|admin)$/.test(k))lanChanged()}}
+function lanChanged(){clearTimeout(lanT);lanT=setTimeout(async()=>{await lanPublish();const d=JSON.stringify(lanPayload());Object.values(LAN.peers).forEach(o=>{if(!o.gone)lanP().push({host:o.host,port:o.port,data:d}).then(()=>{o.ok=Date.now()}).catch(()=>{})})},600)}
+function lanPayload(){return {...exportData(),label:myLabel()}}
+async function lanPublish(){const L=lanP();if(!L||!LAN.on)return;try{await L.setData({data:JSON.stringify(lanPayload())})}catch(e){}}
+async function lanStart(restart){const L=lanP();if(!L||(LAN.on&&!restart))return;try{const dev=exportData().from;
+  if(!LAN.on){L.addListener('peer',p=>lanPeer(p));L.addListener('lost',p=>{const o=LAN.peers[p.name];if(o){o.gone=true;renderLan()}});L.addListener('push',e=>lanRecv(e.data,null));setInterval(lanPollAll,15000)}
+  LAN.me=await L.start({name:(myLabel().replace(/[~.]/g,' ')+'~'+dev).slice(0,60)});LAN.on=true;LAN.err='';await lanPublish()}catch(e){LAN.err=String(e.message||e)}renderLan()}
+function lanPeer(p){const o=LAN.peers[p.name]||{};Object.assign(o,{name:p.name,host:p.host,port:+p.port,label:o.label||String(p.name).split('~')[0],gone:false});LAN.peers[p.name]=o;renderLan();lanPull(o)}
+async function lanPull(o){try{const r=await lanP().fetch({host:o.host,port:o.port});o.ok=Date.now();o.fail=0;lanRecv(r.data,o)}catch(e){o.fail=Date.now()}renderLan()}
+function lanPollAll(){Object.values(LAN.peers).forEach(o=>{if(!o.gone||Date.now()-(o.ok||0)<60000)lanPull(o)})}
+function lanRecv(txt,o){let d;try{d=JSON.parse(txt)}catch(e){return}if(!d||d.app!=='carioca-y-mas')return;
+ if(o){o.label=d.label||o.label;o.adm=!!(d.adm&&d.from===d.adm);o.dev=d.from}else{const p=Object.values(LAN.peers).find(x=>x.dev===d.from);if(p){p.ok=Date.now();p.label=d.label||p.label}}
+ if(d.from===exportData().from)return;
+ const sig=()=>JSON.stringify([games.map(cKey),LS.get('car-jgrec',[]).map(r=>r.game+r.d+JSON.stringify(r.x&&r.x.sc)+(r.win||[]).join()),HIST]);
+ const before=sig();lanMute=true;try{importData(d)}catch(e){}lanMute=false;
+ if(sig()!==before){renderAdm();try{renderStats()}catch(e){}if(GAME&&GAME!=='carioca')renderGStats();renderSaldo();lanPublish()}else if(o)renderAdm()}
+const lanAgo=t=>{if(!t)return 'todavía no';const s=Math.round((Date.now()-t)/1000);return s<60?'recién':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'};
+function renderLan(){const D=$('#devs');if(!D||!lanP())return;const ps=Object.values(LAN.peers).filter(o=>!o.gone||Date.now()-(o.ok||0)<60000),n=ps.length;
+ $('#live').classList.toggle('on',n>0);$('#livet').textContent=n?`${n+1} conectados`:'Solo vos';
+ D.innerHTML=`<div class="lg"><b>${esc(myLabel())}</b> <span class="mute">· este ${ADM?'(administrador)':FOLLOW?'(recibe del administrador)':''} · ${LAN.me&&LAN.me.ip?esc(LAN.me.ip+':'+LAN.me.port):'sin WiFi'}</span></div>`+
+  (ps.length?ps.map(o=>`<div class="lg"><b>${esc(o.label)}</b> <span class="mute">· ${o.adm?'administrador · ':''}${o.fail&&(!o.ok||o.fail>o.ok)?'no responde':'sincronizado '+lanAgo(o.ok)} · ${esc(o.host)}</span></div>`).join(''):`<p class="mute" style="margin:8px 0 0">Buscando otros celulares con la app en esta WiFi… Tienen que estar conectados a la <b>misma red WiFi</b> y con la app abierta.</p>`)+
+  (LAN.err?`<p style="color:#d0263a;margin:8px 0 0">${esc(LAN.err)}</p>`:'')+
+  `<details style="margin-top:10px"><summary class="mute" style="cursor:pointer">Nombre de este celular y conexión manual</summary>
+   <form id="lanName" class="row" style="flex-wrap:nowrap;margin-top:8px"><label class="sr" for="lanNm">Nombre de este celular</label><input class="inp" id="lanNm" maxlength="24" value="${esc(LS.get('car-devname',''))}" placeholder="Ej.: Tablet de la casa" style="flex:1;min-width:0"><button class="btn" type="submit">Guardar</button></form>
+   <p class="mute" style="margin:10px 0 4px">Si no se encuentran solos (algunos routers lo bloquean), escribí en el otro celular la dirección de este: <b>${LAN.me&&LAN.me.ip?esc(LAN.me.ip+':'+LAN.me.port):'—'}</b></p>
+   <form id="lanMan" class="row" style="flex-wrap:nowrap"><label class="sr" for="lanIp">Dirección del otro celular</label><input class="inp" id="lanIp" placeholder="192.168.0.12:40123" inputmode="decimal" style="flex:1;min-width:0"><button class="btn" type="submit">Conectar</button></form></details>`}
+document.addEventListener('submit',e=>{if(e.target.id==='lanName'){e.preventDefault();LS.set('car-devname',cleanName($('#lanNm').value)||'');lanStart(true);renderAdm()}
+ if(e.target.id==='lanMan'){e.preventDefault();const m=$('#lanIp').value.trim().match(/^(\d+\.\d+\.\d+\.\d+):(\d+)$/);if(!m){alert('Escribí la dirección como 192.168.0.12:40123');return}lanPeer({name:'ip~'+m[1]+':'+m[2],host:m[1],port:+m[2]})}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LAN.on)lanPollAll()});
+setTimeout(()=>{if(lanP())lanStart()},400);
 renderAll();goGame(GAME);
 /* ---- actualizaciones desde GitHub ---- */
 const APP_BUILD='__APP_BUILD__',REPO='sferrarisgeo/carioca-app';
@@ -1859,17 +1895,20 @@ async function checkUpdate(manual){if(!isApp)return;if(manual)verLine('Buscando�
  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
   if(!r.ok){if(manual)verLine(r.status===404?'No pude ver las versiones: el repositorio de GitHub es privado.':'No pude consultar GitHub ('+r.status+').');return}
   const j=await r.json(),n=+((j.tag_name||'').split('.').pop()),a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
-  if(n>+APP_BUILD&&a){verLine();showUpd(n,a.browser_download_url,j.body||'')}else if(manual)verLine('Tenés la última versión.')}
+  if(n>+APP_BUILD&&a){showUpd(n,a.browser_download_url)}else if(manual)verLine('Tenés la última versión.')}
  catch(e){if(manual)verLine('Sin conexión para buscar actualizaciones.')}}
-function showUpd(n,url){if($('#updBox'))return;const d=document.createElement('div');d.className='upd';d.id='updBox';d.setAttribute('role','alert');
- d.innerHTML=`<b>Hay una versión nueva: 1.0.${n}</b><button class="btn" id="updGo">Actualizar</button><button class="btn g" id="updLater">Después</button>`;
- d.onclick=e=>{if(e.target.id==='updLater')d.remove();if(e.target.id==='updGo'){d.innerHTML='<b>Bajando la APK… cuando termine, tocá la notificación de descarga e instalala encima. No se pierden tus datos.</b><button class="btn g" id="updLater">Cerrar</button>';location.href=url}};
- document.body.appendChild(d)}
+var UPD=null;
+function showUpd(n,url){UPD={n,url};verLine(`<button class="lnkb" id="updShow">Hay una versión nueva: 1.0.${n} — Actualizar</button>`);if($('#updBox')||sessionStorage.getItem('updSkip')==String(n))return;
+ const o=sheet(`<b style="font-size:20px">Hay una versión nueva</b><p style="margin:0">Tenés la 1.0.${APP_BUILD} y ya salió la <b>1.0.${n}</b>. ¿Querés actualizar ahora? No se pierden tus datos.</p><div class="row"><button class="btn p" data-a="ok">Actualizar</button><button class="btn" data-a="x">Ahora no</button></div>`,(e,o)=>{const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='x'){sessionStorage.setItem('updSkip',String(n));o.remove();return}
+  o.querySelector('[role=dialog]').innerHTML='<b style="font-size:18px">Bajando la actualización…</b><p style="margin:0">Cuando termine la descarga, tocá la notificación y elegí <b>Instalar</b>. Si Android lo pide, permití instalar apps de esta fuente.</p><div class="row"><button class="btn" data-a="close">Cerrar</button></div>';o.querySelector('[data-a=close]').onclick=()=>o.remove();location.href=url},'updc');o.id='updBox'}
+document.addEventListener('click',e=>{if(e.target.id==='updShow'&&UPD){sessionStorage.removeItem('updSkip');showUpd(UPD.n,UPD.url)}});
+var lastChk=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastChk>30*60000){lastChk=Date.now();checkUpdate(false)}});
 document.addEventListener('click',e=>{if(e.target.id==='updBtn')checkUpdate(true)});
-verLine();setTimeout(()=>checkUpdate(false),1500);
+verLine();setTimeout(()=>{lastChk=Date.now();checkUpdate(false)},800);
 
 use('user').then(async u=>{user=u;if(!u)return;try{myId=await u.id()}catch(e){}try{isOwner=!!(await u.isOwner())}catch(e){}recompute();renderPeers();resolveNames([myId]);renderLobby()});
-use('room').then(r=>{room=r;if(!r){$('#devs').innerHTML=window.claude?'<p class="mute" style="margin:0">Esta vista no puede ver a los demás. Abrí la página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">En la app, los celulares todavía no se conectan solos: cada uno guarda sus datos. Para pasar las partidas de un celular a otro usá <b>Pasar datos a otro celular</b>, acá abajo.</p>';if(0)$('#devs').innerHTML='<p class="mute" style="margin:0">En la app, ver quién está conectado llega con las cuentas de usuario. Por ahora los datos quedan en este celular.</p>';return}
+use('room').then(r=>{room=r;if(!r){$('#devs').innerHTML=window.claude?'<p class="mute" style="margin:0">Esta vista no puede ver a los demás. Abrí la página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">Buscando otros celulares en la WiFi…</p>';if(typeof renderLan==='function'&&CAP().LanSync)setTimeout(renderLan,50);if(0)$('#devs').innerHTML='<p class="mute" style="margin:0">En la app, ver quién está conectado llega con las cuentas de usuario. Por ahora los datos quedan en este celular.</p>';return}
  r.presence({tab:cur}).catch(()=>{});r.onPeers(ch=>{peers=ch.peers;renderPeers();syncNote();if(cur==='jugar')renderSel();resolveNames()},()=>{})});
 use('db').then(d=>{db=d;recompute();if(!d)return;
  const timer=setTimeout(()=>{if(!shared)$('#mesaNote').textContent='No se pudo conectar a la mesa compartida todavía.'},10000);
