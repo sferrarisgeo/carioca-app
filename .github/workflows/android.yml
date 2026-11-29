@@ -1,0 +1,68 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Desempaquetar el proyecto (solo la primera vez)
+        run: |
+          if [ -f proyecto.tar.gz ]; then
+            tar xzf proyecto.tar.gz
+            git rm -q proyecto.tar.gz
+            git config user.name "github-actions[bot]"
+            git config user.email "41898169+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Código fuente del proyecto"
+            git push
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Copiar la app web al proyecto Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../carioca-y-mas-${{ github.run_number }}.apk
+
+      - name: Guardar APK en la ejecución
+        uses: actions/upload-artifact@v4
+        with:
+          name: carioca-y-mas-apk
+          path: carioca-y-mas-*.apk
+
+      - name: Publicar versión para descargar desde el celu
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Carioca y más 1.0.${{ github.run_number }}
+          body: |
+            APK lista para instalar en Android.
+            Descargá el archivo .apk desde el celular y abrilo (la primera vez Android pide permitir "instalar apps de fuentes desconocidas").
+          files: carioca-y-mas-*.apk
+          make_latest: true
