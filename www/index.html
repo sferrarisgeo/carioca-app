@@ -1943,11 +1943,13 @@ async function lanPublish(){const L=lanP();if(!L||!LAN.on)return;try{await L.set
 async function lanStart(restart){const L=lanP();if(!L||(LAN.on&&!restart))return;try{const dev=exportData().from;
   if(!LAN.on){L.addListener('peer',p=>lanPeer(p));L.addListener('lost',p=>{const o=LAN.peers[p.name];if(o){o.gone=true;renderLan()}});L.addListener('push',e=>lanRecv(e.data,(e.from&&Object.values(LAN.peers).find(x=>x.host===e.from))||null));setInterval(lanPollAll,15000)}
   LAN.me=await L.start({name:(myLabel().replace(/[~.]/g,' ')+'~'+dev).slice(0,60)});LAN.on=true;LAN.err='';if(!restart)lanSalas();await lanPublish()}catch(e){LAN.err=String(e.message||e)}renderLan()}
-function lanPeer(p){const o=LAN.peers[p.name]||{};Object.assign(o,{name:p.name,host:p.host,port:+p.port,label:o.label||String(p.name).split('~')[0],dev:o.dev||String(p.name).split('~')[1]||'',gone:false});LAN.peers[p.name]=o;renderLan();lanPull(o)}
+function lanIsMe(dev,host){return (dev&&dev===exportData().from)||(host&&LAN.me&&LAN.me.ip&&host===LAN.me.ip)}
+function lanPeer(p){const dv=String(p.name).split('~')[1]||'';if(lanIsMe(dv,p.host)){delete LAN.peers[p.name];return}for(const k in LAN.peers){const q=LAN.peers[k];if(k!==p.name&&((dv&&q.dev===dv)||(q.host===p.host&&+q.port!==+p.port)))delete LAN.peers[k]}const o=LAN.peers[p.name]||{};Object.assign(o,{name:p.name,host:p.host,port:+p.port,label:o.label||String(p.name).split('~')[0],seen:o.seen||Date.now(),dev:o.dev||String(p.name).split('~')[1]||'',gone:false});LAN.peers[p.name]=o;renderLan();lanPull(o)}
 async function lanPull(o){try{const r=await lanP().fetch({host:o.host,port:o.port});o.ok=Date.now();o.fail=0;lanRecv(r.data,o)}catch(e){o.fail=Date.now()}renderLan()}
 function lanPollAll(){Object.values(LAN.peers).forEach(o=>{if(!o.gone||Date.now()-(o.ok||0)<60000)lanPull(o)})}
 function lanRecv(txt,o){let d;try{d=JSON.parse(txt)}catch(e){return}if(!d||d.app!=='carioca-y-mas')return;
- if(o){o.label=d.label||o.label;o.adm=!!(d.adm&&d.from===d.adm);o.dev=d.from;if(d.me)o.me=d.me}else{const p=Object.values(LAN.peers).find(x=>x.dev===d.from);if(p){p.ok=Date.now();p.label=d.label||p.label;if(d.me)p.me=d.me}}
+ if(o&&lanIsMe(d.from,o.host)){for(const k in LAN.peers)if(LAN.peers[k]===o)delete LAN.peers[k];renderLan();return}
+ if(o){for(const k in LAN.peers){const q=LAN.peers[k];if(q!==o&&q.dev===d.from)delete LAN.peers[k]}o.label=d.label||o.label;o.adm=!!(d.adm&&d.from===d.adm);o.dev=d.from;if(d.me)o.me=d.me}else{const p=Object.values(LAN.peers).find(x=>x.dev===d.from);if(p){p.ok=Date.now();p.label=d.label||p.label;if(d.me)p.me=d.me}}
  if(d.me)setTimeout(()=>{meCheck();renderLan()},50);
  if(d.from===exportData().from)return;
  if(d.t==='doc'){ldbMerge(d.docs);return}
@@ -1956,10 +1958,11 @@ function lanRecv(txt,o){let d;try{d=JSON.parse(txt)}catch(e){return}if(!d||d.app
  const before=sig();lanMute=true;try{importData(d)}catch(e){}lanMute=false;
  if(sig()!==before){renderAdm();try{renderStats()}catch(e){}if(GAME&&GAME!=='carioca')renderGStats();renderSaldo();lanPublish()}else if(o)renderAdm()}
 const lanAgo=t=>{if(!t)return 'todavía no';const s=Math.round((Date.now()-t)/1000);return s<60?'recién':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'};
-function renderLan(){const D=$('#devs');if(!D||!lanP())return;const ps=Object.values(LAN.peers).filter(o=>!o.gone||Date.now()-(o.ok||0)<60000),n=ps.length;
+function renderLan(){const D=$('#devs');if(!D||!lanP())return;const now=Date.now();for(const k in LAN.peers){const o=LAN.peers[k];if(lanIsMe(o.dev,o.host)||(now-(o.ok||o.seen||now))>300000)delete LAN.peers[k]}
+ const ps=Object.values(LAN.peers).filter(o=>o.ok&&now-o.ok<60000&&!(o.fail>o.ok&&now-o.fail<60000&&now-o.ok>20000)),n=ps.length;
  $('#live').classList.toggle('on',n>0);$('#livet').textContent=n?`${n+1} conectados`:'Solo vos';
  D.innerHTML=`<div class="lg"><b>${esc(myLabel())}</b> <button class="lnkb" data-me="1" style="font-size:13px">cambiar</button> <span class="mute">· este ${ADM?'(administrador)':FOLLOW?'(recibe del administrador)':''} · ${LAN.me&&LAN.me.ip?esc(LAN.me.ip+':'+LAN.me.port):'sin WiFi'}</span></div>`+
-  (ps.length?ps.map(o=>`<div class="lg"><b>${esc((o.me&&o.me.n)||o.label)}</b> <span class="mute">· ${o.adm?'administrador · ':''}${o.fail&&(!o.ok||o.fail>o.ok)?'no responde':'sincronizado '+lanAgo(o.ok)} · ${esc(o.host)}</span></div>`).join(''):`<p class="mute" style="margin:8px 0 0">Buscando otros celulares con la app en esta WiFi… Tienen que estar conectados a la <b>misma red WiFi</b> y con la app abierta.</p>`)+
+  (ps.length?ps.map(o=>`<div class="lg"><b>${esc((o.me&&o.me.n)||o.label)}</b> <span class="mute">· ${o.adm?'administrador · ':''}sincronizado ${lanAgo(o.ok)} · ${esc(o.host)}</span></div>`).join(''):`<p class="mute" style="margin:8px 0 0">Buscando otros celulares con la app en esta WiFi… Tienen que estar conectados a la <b>misma red WiFi</b> y con la app abierta.</p>`)+
   (LAN.err?`<p style="color:#d0263a;margin:8px 0 0">${esc(LAN.err)}</p>`:'')+
   `<details style="margin-top:10px"><summary class="mute" style="cursor:pointer">Nombre y conexión manual</summary>
    <p style="margin:8px 0 0">Quién usa este dispositivo: <b>${esc(meName()||'sin nombre')}</b> <button class="lnkb" data-me="1">Cambiar</button></p>
