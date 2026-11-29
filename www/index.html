@@ -305,6 +305,14 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .osheet .obig .gone{opacity:.4}
 .osheet .obig .cd{width:58px;height:82px;font-size:16px}
 #gPile .cd{transform:scale(1.12);transform-origin:center}
+.tts.mal{color:#e86a00}.tts.bue{color:#0f9f2c}
+.tal .mal small{color:#e86a00}.tal .bue small{color:#0f9f2c}
+.tal .mal .tally2{color:#e86a00}.tal .bue .tally2{color:#0f9f2c}
+#mesa .tts.mal{color:#ff9a1f;text-shadow:0 0 22px rgba(255,140,0,.65)}#mesa .tts.bue{color:#39ff14;text-shadow:0 0 22px rgba(57,255,20,.6)}
+#mesa .tal .mal small{color:#ffb15c}#mesa .tal .bue small{color:#7dff66}
+#mesa .tal .mal .tally2{color:#ff9a1f;filter:drop-shadow(0 0 4px rgba(255,140,0,.7))}#mesa .tal .bue .tally2{color:#39ff14;filter:drop-shadow(0 0 4px rgba(57,255,20,.7))}
+.ttp{cursor:pointer}.ttp.add{color:var(--felt);text-decoration:underline;font-size:12px}
+#mesa .ttp{font-size:clamp(14px,4.2vh,26px);color:#fff;opacity:.9;font-weight:600}#mesa .ttp.add{color:#ffd54a;font-size:clamp(12px,3vh,18px)}
 /* generala */
 .dsheet{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
 .dsheet>div,.dsheet>button{display:flex;align-items:center;justify-content:center;border-radius:8px;font-variant-numeric:tabular-nums;min-height:0;overflow:hidden}
@@ -1585,10 +1593,14 @@ let MESA=false,MESA_AUTO=false,BUMP=null;
 const yJoin=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
 function cInfo(){const meta=+JG.opts.meta;return GAME==='truco'?'A '+meta+(JG.opts.flor==='si'?' · con flor':' · sin flor'):'A '+meta+' · '+JG.opts.vaca+' juegos x vaca · '+JG.opts.vacas+' vacas'}
 function cTally(i){const meta=+JG.opts.meta,sc=JG.sc[i];
- if(GAME==='truco'){if(meta===30)return `<div class="tal"><div><small>malas</small><div class="tally2">${fosforos(Math.min(sc,15),15)}</div></div><div><small>buenas</small><div class="tally2">${fosforos(Math.max(0,sc-15),15)}</div></div></div>`;return `<div class="tal"><div class="tally2">${fosforos(sc,meta)}</div></div>`}
+ if(GAME==='truco'){if(meta===30)return `<div class="tal"><div class="mal"><small>malas</small><div class="tally2">${fosforos(Math.min(sc,15),15)}</div></div><div class="bue"><small>buenas</small><div class="tally2">${fosforos(Math.max(0,sc-15),15)}</div></div></div>`;return `<div class="tal"><div class="mal"><div class="tally2">${fosforos(sc,meta)}</div></div></div>`}
  return `<div class="tal"><div class="tally2" style="justify-content:center">${fosforos(sc,meta)}</div></div><div class="tal mus">juegos ${JG.ju[i]} · vacas ${JG.va[i]}</div>`}
+function tpEdit(i){if(!JG||!JG.teams)return;JG.tp=JG.tp||[[],[]];const known=knownPeople().filter(n=>!JG.tp.flat().includes(n));
+ sheet(`<b style="font-size:18px">Quiénes juegan en ${esc(JG.teams[i])}</b><label class="sr" for="tpIn">Nombres</label><input class="inp" id="tpIn" value="${esc(JG.tp[i].join(', '))}" placeholder="Ej.: Seba, Gloria" autocomplete="off"><p class="mute" style="margin:0">Separados por coma.</p><div class="pl">${known.slice(0,10).map(n=>`<button type="button" data-tpk="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div><div class="row"><button class="btn p" data-a="ok">Guardar</button><button class="btn" data-a="x">Cancelar</button></div>`,(e,o)=>{const k=e.target.closest('[data-tpk]');if(k){const inp=o.querySelector('#tpIn');inp.value=(inp.value.trim()?inp.value.replace(/,\s*$/,'')+', ':'')+k.dataset.tpk;k.remove();return}
+  const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='ok'){const other=JG.tp[1-i].map(normN);JG.tp[i]=o.querySelector('#tpIn').value.split(/,| y /).map(cleanName).filter(n=>n&&!other.includes(normN(n))).slice(0,3);jgSave();renderBoard()}o.remove()})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tpe]');if(!t)return;e.stopPropagation();e.preventDefault();tpEdit(+t.dataset.tpe)},true);
 function cBoard(big){const sel=JG.sel||0;
- const team=i=>`<button class="team ${sel===i?'on':''}" data-sel="${i}" aria-pressed="${sel===i}"><span class="ttn">${esc(JG.teams[i])}</span>${JG.tp&&JG.tp[i]&&JG.tp[i].length?`<span class="ttp">${esc(yJoin(JG.tp[i]))}</span>`:''}<span class="tts ${BUMP===i?'bump':''}">${JG.sc[i]}</span>${cTally(i)}${sel===i?'<span class="tchip">anotando</span>':''}</button>`;
+ const team=i=>`<button class="team ${sel===i?'on':''}" data-sel="${i}" aria-pressed="${sel===i}"><span class="ttn">${esc(JG.teams[i])}</span>${JG.tp&&JG.tp[i]&&JG.tp[i].length?`<span class="ttp" data-tpe="${i}">${esc(yJoin(JG.tp[i]))}</span>`:`<span class="ttp add" data-tpe="${i}">+ poner nombres</span>`}<span class="tts ${BUMP===i?'bump':''} ${GAME==='truco'?(+JG.opts.meta===30&&JG.sc[i]>15?'bue':'mal'):''}">${JG.sc[i]}</span>${cTally(i)}${sel===i?'<span class="tchip">anotando</span>':''}</button>`;
  const win=JG.win!=null?`<div class="cbwin">¡Ganó ${esc(JG.teams[JG.win])}!${big?'':' Tocá “Guardar”.'}</div>`:'';
  return `<div class="teams">${team(0)}${team(1)}</div>${win}<div class="pts">${counterBtns().map(([l,v])=>`<button class="btn ${v==='-1'?'neg':''}" data-pts="${v}" data-lbl="${esc(l)}">${l}${typeof v==='number'&&v>1&&GAME==='truco'?` <small>${v}</small>`:''}</button>`).join('')}</div>`}
 function counterPts(vs,lbl){const t=JG.sel||0,meta=+JG.opts.meta;const snap=()=>{const u=(JG.undo||[]).slice(-30);delete JG.undo;u.push(JSON.stringify(JG));JG.undo=u};
