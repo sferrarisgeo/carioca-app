@@ -284,6 +284,26 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .cgrid .cc{font-size:12px;font-weight:700;color:var(--mute)}
 .cgrid .ct{text-align:center;font-weight:800}
 .cchk{font-size:13px;margin-top:8px}
+#gOpp.n2,#gOpp.n3{flex-wrap:nowrap}
+#gOpp .opp{transition:flex-grow .25s}
+#gOpp.n2 .opp.on,#gOpp.n3 .opp.on{flex-grow:2.2}
+#gOpp.n3 .opp:not(.on) .ghand.ai{display:none}
+.opp{cursor:pointer}
+.opp .ocount{font-size:20px;font-weight:800;color:#fff;line-height:1}
+.opp.on .ocount{color:#ffd54a}
+.oinfo{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-height:0}
+.oinfo .ol{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#a9cbb7;margin:0 2px 0 4px}
+.mc{display:inline-block;background:#fff;color:#1a1a1a;border-radius:4px;padding:0 4px;font:700 12px/18px Rubik,sans-serif}
+.mc.r{color:#d0263a}.mc.jk{color:#6b3fa0}.mc.gone{opacity:.45;text-decoration:line-through}
+.gevw{position:absolute;left:0;right:0;top:56px;z-index:20;display:flex;justify-content:center;pointer-events:none}
+.gev{background:rgba(7,17,12,.92);color:#fff;border:1px solid rgba(255,213,74,.6);border-radius:16px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:gevin .25s ease}
+.gev b{font-size:16px}.gevc{--cw:110px;width:110px}.gevc .cd{width:110px;height:154px;font-size:30px}
+@keyframes gevin{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:none}}
+.dpick.osheet{z-index:60}
+.osheet .obig{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;--cw:58px}
+.osheet .obig .gone{opacity:.4}
+.osheet .obig .cd{width:58px;height:82px;font-size:16px}
+#gPile .cd{transform:scale(1.12);transform-origin:center}
 /* generala */
 .dsheet{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:3px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
 .dsheet>div,.dsheet>button{display:flex;align-items:center;justify-content:center;border-radius:8px;font-variant-numeric:tabular-nums;min-height:0;overflow:hidden}
@@ -747,6 +767,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 </div>
 
 <div id="gTable" class="gm" hidden>
+      <div id="gEv" class="gevw" hidden aria-live="polite"></div>
       <div class="gtop"><div class="gscore" id="gScore"></div><button class="btn gh sm" id="gChatBtn" hidden>Chat</button><button class="btn gh sm" id="gSort">Ordenar</button><button class="btn gh sm" id="gExit">Salir</button></div>
       <div class="gL">
       <div class="gside ai" id="gOpp"></div>
@@ -1135,7 +1156,7 @@ return {nuevaPartida,repartir,robar,bajar,puedeAgregar,agregar,descartar,termina
 const use=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 /* contra la máquina y mesas online */
 const E=ENGINE;let ME=0;
-const G={st:null,sel:new Set(),stage:[],staging:false,busy:false,sort:'r',err:'',mode:'local',sala:null,seats:[],v:0,host:false,ord:LS.get('car-ord',[])};
+const G=window.__G={st:null,sel:new Set(),stage:[],staging:false,busy:false,sort:'r',err:'',mode:'local',sala:null,seats:[],v:0,host:false,ord:LS.get('car-ord',[])};
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const wait=ms=>new Promise(r=>setTimeout(r,RM.matches?Math.min(ms,80):ms));
 const gCard=c=>c.j?'<div class="cd jk"><i>★</i><b>JOKER</b></div>':`<div class="cd ${c.s===1||c.s===2?'r':''}"><i>${E.RN(c.r)}<small>${E.SU[c.s]}</small></i><b>${E.SU[c.s]}</b></div>`;
@@ -1144,9 +1165,10 @@ const isBot=p=>G.mode==='local'?p!==ME:!!(G.seats[p]&&G.seats[p].bot);
 const pName=p=>p===ME?'Vos':G.mode==='local'?'Máquina':((G.seats[p]&&G.seats[p].name)||'Jugador '+(p+1));
 const amDriver=()=>G.mode==='local'||G.host;
 let wq2=Promise.resolve();
+function sdb(){return db||(typeof LAN!=='undefined'&&LAN.on?lanDb:null)}
 function gSave(){if(G.mode==='local'){LS.set('car-vs',G.st&&!G.st.over?G.st:null);return}
- if(!db||!G.sala||!G.st)return;G.v++;const v=G.v,st=clone(G.st),id=G.sala;
- wq2=wq2.then(()=>db.doc('salas/'+id).update({st,v,upd:Date.now(),status:st.over?'fin':'juego'})).catch(()=>{G.err='No se pudo sincronizar la jugada. Revisá la conexión.';msg()})}
+ if(!sdb()||!G.sala||!G.st)return;G.v++;const v=G.v,st=clone(G.st),id=G.sala;
+ wq2=wq2.then(()=>sdb().doc('salas/'+id).update({st,v,upd:Date.now(),status:st.over?'fin':'juego'})).catch(()=>{G.err='No se pudo sincronizar la jugada. Revisá la conexión.';msg()})}
 function findCard(id){const st=G.st;if(!st)return null;for(const p of st.players){const c=p.hand.find(x=>x.id===id);if(c)return c}
  for(const m of st.melds){const c=m.cards.find(x=>x.id===id);if(c)return c}return st.pile.find(x=>x.id===id)||G.stage.flatMap(g=>g.cards).find(x=>x.id===id)||null}
 const sortKey=c=>c.j?999:c.r===2?900+c.s:G.sort==='r'?c.r*10+c.s:c.s*100+c.r;
@@ -1170,7 +1192,11 @@ function meldHTML(m,i,tgt,tag){return `<button class="meld ${tgt?'tgt':''}" data
 function gRender(){const st=G.st;if(!st)return;const N=st.players.length,P=st.players[ME],my=st.turn===ME&&!st.handOver&&!G.busy,code=E.CONTRATOS[st.hand],run=!!(st.tk&&st.tk.since);
  const others=st.players.map((_,i)=>i).filter(i=>i!==ME);
  $('#gScore').innerHTML=`<span class="code">${code}</span><span>Mano <b>${st.hand+1}</b> de 7</span>`+`<span>Vos <b>${P.total}</b></span>`+(others.length===1?`<span>${esc(pName(others[0]).split(' ')[0])} <b>${st.players[others[0]].total}</b></span>`:'')+`<span class="gclk" id="gClock">⏱ ${fmtT(gNow())}</span><span class="gnc ${run&&st.tk.p===ME?'':'off'}" data-ptp="${ME}">Vos ${fmtT(gPt(ME))}</span><span class="rep" style="color:#cfe3d8">Reparte ${st.dealer===ME?'vos':esc(pName(st.dealer))}</span>`;
- $('#gOpp').innerHTML=others.map(i=>{const A=st.players[i];return `<div class="opp ${st.turn===i&&!st.handOver?'on':''}"><div class="gwho"><b>${esc(pName(i))}</b><span>${A.hand.length} cartas${A.bajado?' · bajó':''}${others.length>1?' · '+A.total+' pts':''}</span><span class="gnc ${run&&st.tk.p===i?'':'off'}" data-ptp="${i}">${fmtT(gPt(i))}</span></div><div class="ghand ai">${A.hand.map(c=>`<span data-cid="${c.id}"><div class="cd bk"></div></span>`).join('')}</div></div>`}).join('');
+ const wheel=[];for(let k=1;k<N;k++)wheel.push((ME+k)%N);
+ $('#gOpp').className='gside ai n'+wheel.length;
+ $('#gOpp').innerHTML=wheel.map(i=>{const A=st.players[i],kn=knOf(st,i),pz=kn.filter(e=>e.k==='p'),ds=kn.filter(e=>e.k==='d'),mz=kn.filter(e=>e.k==='m').length,on=st.turn===i&&!st.handOver;
+  return `<div class="opp ${on?'on':''}" data-opp="${i}" role="button" tabindex="0" aria-label="Ver el juego de ${esc(pName(i))}"><div class="gwho"><b>${esc(pName(i))}</b><span class="ocount">${A.hand.length}</span><span>cartas${A.bajado?' · bajó':''}${wheel.length>1?' · '+A.total+' pts':''}</span><span class="gnc ${run&&st.tk.p===i?'':'off'}" data-ptp="${i}">${fmtT(gPt(i))}</span></div><div class="ghand ai">${A.hand.map(c=>`<span data-cid="${c.id}"><div class="cd bk"></div></span>`).join('')}</div>
+   <div class="oinfo">${pz.length?`<span class="ol">Levantó</span>${pz.map(e=>mc(e.c,ds.some(d=>d.c&&e.c&&d.c.id===e.c.id))).join('')}`:''}${ds.length?`<span class="ol">Tiró</span>${ds.slice(-5).map(e=>mc(e.c)).join('')}`:''}${mz?`<span class="ol">Mazo ×${mz}</span>`:''}</div></div>`}).join('');
  const one=G.sel.size===1?P.hand.find(c=>G.sel.has(c.id)):null;
  const tg=i=>my&&st.phase==='play'&&!G.staging&&one&&!!(E.puedeAgregar(st,ME,one,i,'hi')||E.puedeAgregar(st,ME,one,i,'lo'));
  const multi=others.length>1;
@@ -1193,7 +1219,32 @@ function gRender(){const st=G.st;if(!st)return;const N=st.players.length,P=st.pl
   else{if(!P.bajado)B.push('<button class="btn" data-a="bajar">Bajar</button>');B.push(`<button class="btn p" data-a="discard" ${G.sel.size===1&&!(one&&E.isWild(one)&&P.hand.some(h=>!E.isWild(h)))?'':'disabled'}>Descartar</button>`)}}
  if(G.sel.size===1)B.push('<button class="btn gh" data-a="left" aria-label="Mover la carta a la izquierda">◀</button>','<button class="btn gh" data-a="right" aria-label="Mover la carta a la derecha">▶</button>');
  if(!B.length)B.push('<span style="color:#cfe3d8;font-size:13px;align-self:center">Arrastrá tus cartas para ordenarlas como quieras.</span>');
- $('#gBar').innerHTML=B.join('');$('#gSort').textContent=`Ordenar por ${G.sort==='r'?'palo':'número'}`;$('#gChatBtn').hidden=G.mode!=='online';msg();fitAll()}
+ gEvent(st);$('#gBar').innerHTML=B.join('');$('#gSort').textContent=`Ordenar por ${G.sort==='r'?'palo':'número'}`;$('#gChatBtn').hidden=G.mode!=='online';msg();fitAll()}
+
+/* lectura del juego de los demás */
+function knOf(st,i){const a=st.kn&&st.kn[String(i)];return Array.isArray(a)?a.filter(e=>e&&e.h===st.hand):[]}
+const mc=(c,g)=>!c?'':c.j?`<span class="mc jk ${g?'gone':''}">★</span>`:`<span class="mc ${c.s===1||c.s===2?'r':''} ${g?'gone':''}">${E.RN(c.r)}${E.SU[c.s]}</span>`;
+function gEvent(st){const L=st.last;if(!L||L.a!=='draw'||L.p===ME)return;const key=st.hand+'|'+L.p+'|'+knOf(st,L.p).length+'|'+st.deck.length;if(G.evKey===key)return;G.evKey=key;
+ const kn=knOf(st,L.p),e=kn[kn.length-1];if(!e)return;const box=$('#gEv');if(!box)return;clearTimeout(G.evT);
+ if(e.k==='p'&&e.c){box.innerHTML=`<div class="gev big"><b>${esc(pName(L.p))} se llevó del pozo</b><div class="gevc">${gCard(e.c)}</div></div>`;box.hidden=false;G.evT=setTimeout(()=>{box.hidden=true},3200)}
+ else{box.innerHTML=`<div class="gev"><b>${esc(pName(L.p))} robó del mazo</b></div>`;box.hidden=false;G.evT=setTimeout(()=>{box.hidden=true},1400)}}
+function oppHints(st,i){const kn=knOf(st,i),D=kn.filter(e=>e.k==='d'&&e.c).map(e=>e.c),onT=new Set(st.melds.flatMap(m=>m.cards.map(c=>c.id))),P=kn.filter(e=>e.k==='p'&&e.c).map(e=>e.c).filter(c=>!D.some(d=>d.id===c.id)&&!onT.has(c.id)),out=[];if(kn.some(e=>e.k==='p'&&e.c)&&!P.length)out.push('Lo que levantó ya lo tiró o lo bajó.');
+ const nat=P.filter(c=>!E.isWild(c)),wild=P.length-nat.length;if(wild)out.push(`Levantó ${wild===1?'un comodín':wild+' comodines'}.`);
+ const byR={};nat.forEach(c=>{byR[c.r]=(byR[c.r]||0)+1});Object.entries(byR).forEach(([r,n])=>{const nm=E.RN(+r);out.push(n>1?`Levantó ${n} cartas ${nm}: casi seguro arma <b>pierna de ${nm}</b>.`:`Levantó un ${nm}: puede estar juntando <b>pierna de ${nm}</b> o una escalera con esa carta.`)});
+ const byS={};nat.forEach(c=>{(byS[c.s]=byS[c.s]||[]).push(c.r)});Object.entries(byS).forEach(([s0,rs])=>{if(rs.length<2)return;rs.sort((a,b)=>a-b);if(rs[rs.length-1]-rs[0]<=4)out.push(`Levantó ${rs.map(r=>E.RN(r)).join(', ')} de ${E.SU[+s0]}: posible <b>escalera de ${E.SU[+s0]}</b>.`)});
+ const dS={};D.forEach(c=>{if(!c.j)dS[c.s]=(dS[c.s]||0)+1});Object.entries(dS).forEach(([s0,n])=>{if(n>=2)out.push(`Tiró ${n} cartas de ${E.SU[+s0]}: parece que no junta escalera de ${E.SU[+s0]}.`)});
+ const dR=[...new Set(D.filter(c=>!c.j).map(c=>E.RN(c.r)))];if(dR.length)out.push(`No le sirvieron: ${dR.join(', ')}.`);
+ return out}
+function oppSheet(i){const st=G.st;if(!st||i===ME)return;const A=st.players[i],kn=knOf(st,i),pz=kn.filter(e=>e.k==='p'&&e.c),ds=kn.filter(e=>e.k==='d'&&e.c),mz=kn.filter(e=>e.k==='m').length,hs=oppHints(st,i);
+ const melds=st.melds.filter(m=>m.owner===i);
+ sheet(`<b style="font-size:19px">Juego de ${esc(pName(i))}</b><p style="margin:0">Tiene <b>${A.hand.length} cartas</b> en la mano${A.bajado?' y ya bajó':''} · ${A.total} puntos · robó ${mz} del mazo en esta mano.</p>
+  <div><div class="mute">Levantó del pozo (${pz.length})</div><div class="obig">${pz.length?pz.map(e=>`<span class="${ds.some(d=>d.c.id===e.c.id)?'gone':''}">${gCard(e.c)}</span>`).join(''):'<span class="mute">Nada todavía.</span>'}</div></div>
+  <div><div class="mute">Tiró (${ds.length})</div><div class="obig">${ds.length?ds.map(e=>gCard(e.c)).join(''):'<span class="mute">Nada todavía.</span>'}</div></div>
+  ${melds.length?`<div><div class="mute">Bajó</div><div class="obig">${melds.map(m=>m.cards.map(gCard).join('')).join('<span style="width:10px"></span>')}</div></div>`:''}
+  <div class="box" style="padding:10px 12px"><b>Pistas</b>${hs.length?`<ul class="r" style="margin:6px 0 0">${hs.map(h=>`<li>${h}</li>`).join('')}</ul>`:'<p class="mute" style="margin:6px 0 0">Todavía no hay pistas: no levantó ni tiró nada.</p>'}</div>
+  <div class="row"><button class="btn" data-a="x">Cerrar</button></div>`,(e,o)=>{if(e.target.closest('[data-a="x"]'))o.remove()},'big osheet')}
+$('#gOpp').addEventListener('click',e=>{const o=e.target.closest('[data-opp]');if(o)oppSheet(+o.dataset.opp)});
+$('#gOpp').addEventListener('keydown',e=>{if(e.key==='Enter'){const o=e.target.closest('[data-opp]');if(o)oppSheet(+o.dataset.opp)}});
 function faltan(need){const got=G.stage.map(g=>g.t),n=[...need];got.forEach(t=>{const i=n.indexOf(t);if(i>=0)n.splice(i,1)});return n}
 function rects(){const m={};document.querySelectorAll('#gTable [data-cid]').forEach(e=>{m[e.dataset.cid]=e.getBoundingClientRect()});return m}
 async function fly(ids,before,anchor,o={}){const L=$('#fly'),jobs=[];
@@ -1206,7 +1257,8 @@ async function fly(ids,before,anchor,o={}){const L=$('#fly'),jobs=[];
  await Promise.all(jobs)}
 async function act(p,x,over){const before=Object.assign(rects(),over||{}),st=G.st;
  const o=x.a==='add'?st.melds[x.mi]&&st.melds[x.mi].owner:null;
- const prev=st.turn;const r=E.aplicar(st,p,x);if(r.error)return r;
+ const prev=st.turn,kc=x.a==='draw'&&x.src==='pile'?st.pile[st.pile.length-1]:x.a==='discard'?st.players[p].hand.find(c=>c.id===x.cid):null,hn=st.hand;const r=E.aplicar(st,p,x);if(r.error)return r;
+ if(x.a==='draw'||x.a==='discard'){st.kn=st.kn&&typeof st.kn==='object'?st.kn:{};const k=String(p);st.kn[k]=(st.kn[k]||[]).filter(e=>e.h===hn);st.kn[k].push({c:kc?{...kc}:null,k:x.a==='discard'?'d':x.src==='pile'?'p':'m',h:hn})}
  if(st.handOver){gTkSwitch(null);if(!st.hTimes)st.hTimes=[];if(st.hTimes[st.hand]==null)st.hTimes[st.hand]=gNow()-(st.hStart||0);gRun(false,true);if(st.over&&G.mode==='online'&&G.host)saveOnlineGame()}
  else if(st.turn!==prev)gTkSwitch(st.turn);
  st.last={p,a:x.a,src:x.src||'',o,c:r.card?E.cName(r.card):''};
@@ -1322,7 +1374,7 @@ const mySeat=d=>d&&Array.isArray(d.seats)?d.seats.findIndex(s=>s&&!s.bot&&s.uid&
 const cleanSeats=a=>Array.isArray(a)?a.slice(0,4).filter(s=>s&&typeof s==='object').map(s=>({uid:typeof s.uid==='string'?s.uid:'',name:cleanName(s.name)||'Jugador',bot:!!s.bot})):[];
 function myDefaultName(){const n=cleanName(names[myId]);return LS.get('car-myname','')||(n?n.split(' ')[0]:'')}
 function renderLobby(){const box=$('#oList');if(!box)return;
- if(!db){box.innerHTML=window.claude?'<p class="mute" style="margin:0">Para jugar online abrí esta página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">En esta versión de la app las mesas online todavía no están: llegan con las cuentas de usuario. Mientras tanto se puede jugar online desde la versión web en Claude.</p>';$('#oCreate').disabled=true;return}
+ if(!sdb()){box.innerHTML=window.claude?'<p class="mute" style="margin:0">Para jugar online abrí esta página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">Iniciando la red WiFi…</p>';if(0)box.innerHTML='<p class="mute" style="margin:0">En esta versión de la app las mesas online todavía no están: llegan con las cuentas de usuario. Mientras tanto se puede jugar online desde la versión web en Claude.</p>';$('#oCreate').disabled=true;return}
  $('#oCreate').disabled=!myId;if(!$('#oName').value)$('#oName').value=myDefaultName();
  const live=salas.filter(s=>s.status!=='fin'&&Date.now()-(s.upd||0)<12*3600e3);
  box.innerHTML=live.length?live.map(s=>{const seats=cleanSeats(s.seats),me=seats.findIndex(x=>!x.bot&&x.uid===myId),host=s.host===myId,st=s.status==='juego',hand=s.st&&typeof s.st.hand==='number'?s.st.hand:0;
@@ -1335,22 +1387,22 @@ function renderLobby(){const box=$('#oList');if(!box)return;
   if(me>=0)btns+=`<button class="btn" data-chat="${esc(s.id)}">Chat</button>`;
   return `<div class="sala"><div class="row" style="justify-content:space-between"><b>Mesa de ${esc(seats[0]?seats[0].name:'?')}</b><span class="mute">${st?'Jugando':'Esperando jugadores'} · ${seats.length}/4</span></div><div class="row" style="margin:8px 0">${people}</div><div class="row">${btns}</div></div>`}).join('')
   :'<p class="mute" style="margin:0">No hay mesas abiertas. Creá una y avisales a los demás.</p>'}
-async function salaWrite(id,patch){try{await db.doc('salas/'+id).update({...patch,upd:Date.now()})}catch(e){G.err='';$('#oErr').innerHTML='<div class="alert">No se pudo. Para jugar online necesitás permiso de edición en la página.</div>'}}
-$('#oCreate').onclick=async()=>{if(!db||!myId)return;const name=cleanName($('#oName').value)||'Jugador';LS.set('car-myname',name);$('#oErr').innerHTML='';
- try{const ref=await db.collection('salas').add({host:myId,created:Date.now(),upd:Date.now(),status:'espera',seats:[{uid:myId,name,bot:false}],st:null,v:0});watchSala(ref.id)}catch(e){$('#oErr').innerHTML='<div class="alert">No se pudo crear la mesa. Necesitás permiso de edición en la página.</div>'}};
+async function salaWrite(id,patch){try{await sdb().doc('salas/'+id).update({...patch,upd:Date.now()})}catch(e){G.err='';$('#oErr').innerHTML='<div class="alert">No se pudo. Para jugar online necesitás permiso de edición en la página.</div>'}}
+$('#oCreate').onclick=async()=>{if(!sdb()||!myId)return;const name=cleanName($('#oName').value)||'Jugador';LS.set('car-myname',name);$('#oErr').innerHTML='';
+ try{const ref=await sdb().collection('salas').add({host:myId,created:Date.now(),upd:Date.now(),status:'espera',seats:[{uid:myId,name,bot:false}],st:null,v:0});watchSala(ref.id)}catch(e){$('#oErr').innerHTML='<div class="alert">No se pudo crear la mesa. Necesitás permiso de edición en la página.</div>'}};
 $('#oList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k];const s=salas.find(x=>x.id===(v||'').split(':')[0]);if(!s&&k!=='chat')return;const seats=s?cleanSeats(s.seats):[];
  if(k==='join'){const name=cleanName($('#oName').value)||myDefaultName()||'Jugador';LS.set('car-myname',name);if(seats.length>=4||seats.some(x=>x.uid===myId))return;await salaWrite(s.id,{seats:[...seats,{uid:myId,name,bot:false}]});watchSala(s.id)}
  else if(k==='leave'){await salaWrite(s.id,{seats:seats.filter(x=>x.bot||x.uid!==myId)})}
  else if(k==='bot'){const n=seats.filter(x=>x.bot).length+1;await salaWrite(s.id,{seats:[...seats,{uid:'',name:'Máquina '+n,bot:true}]})}
  else if(k==='kick'){const i=+v.split(':')[1];await salaWrite(s.id,{seats:seats.filter((_,j)=>j!==i)})}
- else if(k==='del'){try{await db.doc('salas/'+s.id).delete()}catch(er){}}
+ else if(k==='del'){try{await sdb().doc('salas/'+s.id).delete()}catch(er){}}
  else if(k==='start'){if(seats.length<2)return;const st=E.nuevaPartida(seats.map(x=>x.name));st.dealer=seats.length-1;E.repartir(st);st.clock={acc:0,since:Date.now()};st.hStart=0;st.tk={p:st.turn,since:Date.now(),acc:0};gTkInit(st);st.tc[st.turn]=1;
   await salaWrite(s.id,{status:'juego',seats,st,v:1});watchSala(s.id)}
  else if(k==='open'){G.left=null;watchSala(s.id,true)}
  else if(k==='chat'){watchSala(v);openChat()}});
 function watchSala(id,force){if(G.sala===id&&salaUnsub&&!force){return}if(salaUnsub)salaUnsub();if(msgUnsub)msgUnsub();G.sala=id;G.v=0;unread=0;msgsArr=[];
- salaUnsub=db.doc('salas/'+id).onSnapshot(sn=>{if(!sn.exists){if(G.mode==='online'&&G.sala===id){G.st=null;closeTable()}G.sala=null;return}const d=sn.data();onSala(id,d)},()=>{});
- msgUnsub=db.collection('salas/'+id+'/msgs').orderBy('t','desc').limit(40).onSnapshot(sn=>{const arr=sn.docs.map(x=>x.data()).filter(m=>m&&typeof m.x==='string').reverse();const nw=arr.length-msgsArr.length;msgsArr=arr;if(!chatOpen&&nw>0){unread+=nw}renderChat()},()=>{})}
+ salaUnsub=sdb().doc('salas/'+id).onSnapshot(sn=>{if(!sn.exists){if(G.mode==='online'&&G.sala===id){G.st=null;closeTable()}G.sala=null;return}const d=sn.data();onSala(id,d)},()=>{});
+ msgUnsub=sdb().collection('salas/'+id+'/msgs').orderBy('t','desc').limit(40).onSnapshot(sn=>{const arr=sn.docs.map(x=>x.data()).filter(m=>m&&typeof m.x==='string').reverse();const nw=arr.length-msgsArr.length;msgsArr=arr;if(!chatOpen&&nw>0){unread+=nw}renderChat()},()=>{})}
 function onSala(id,d){const seats=cleanSeats(d.seats),me=seats.findIndex(x=>!x.bot&&x.uid===myId);
  if(d.status==='espera'||!d.st||me<0)return;
  G.seats=seats;G.host=d.host===myId;
@@ -1362,9 +1414,9 @@ async function applyRemote(st,v){const before=rects(),prev=G.st;G.v=v;G.st=clone
  if(newDeal){$('#gOver').hidden=true;G.stage=[];G.staging=false;G.sel.clear();gRender();G.busy=true;await dealAnim();G.busy=false;after();return}
  gRender();const ids=[...document.querySelectorAll('#gTable [data-cid]')].map(e=>e.dataset.cid).filter(id=>{const b=before[id];if(!b)return true;const r=document.querySelector(`#gTable [data-cid="${id}"]`).getBoundingClientRect();return Math.abs(b.left-r.left)>3||Math.abs(b.top-r.top)>3});
  if(ids.length<30)fly(ids,before,'#gDeck',{dur:380});after()}
-function saveOnlineGame(){const st=G.st;if(!db||!st||G.seats.some(s=>s.bot)||st.saved)return;st.saved=true;const min=Math.min(...st.players.map(p=>p.total));
+function saveOnlineGame(){const st=G.st;if(!sdb()||!st||G.seats.some(s=>s.bot)||st.saved)return;st.saved=true;const min=Math.min(...st.players.map(p=>p.total));
  const g={p:G.seats.map(s=>s.name),rows:E.CONTRATOS.map((_,i)=>st.players.map(p=>p.scores[i]??null)),base:st.players.map(()=>0),win:G.seats.filter((_,i)=>st.players[i].total===min).map(s=>s.name),d:Date.now(),dur:gNow(),pt:st.pt||[],tc:st.tc||[],tm:st.tm||[],ph:E.CONTRATOS.map((_,i)=>st.players.map((_,j)=>(st.ph&&st.ph[j]&&st.ph[j][i])||0)),handT:E.CONTRATOS.map((_,i)=>st.hTimes&&st.hTimes[i]!=null?st.hTimes[i]:null),src:'online'};
- db.collection('partidas').add(g).catch(()=>{})}
+ if(db)db.collection('partidas').add(g).catch(()=>{});else{games.unshift(g);LS.set('car-games2',games)}}
 /* chat */
 const FRASES=['¡Bien jugado!','¡Apurate!','Me mearon','Ya casi corto','¡Qué suerte!','Buena mano','Ya vuelvo','Jajaja'];
 function renderChat(){const b=$('#gChatBtn');if(b)b.textContent=unread?`Chat (${unread})`:'Chat';const o=$('#oChatN');
@@ -1373,7 +1425,7 @@ function renderChat(){const b=$('#gChatBtn');if(b)b.textContent=unread?`Chat (${
 function openChat(){if(!G.sala)return;chatOpen=true;unread=0;$('#chat').hidden=false;renderChat();$('#chatIn').focus()}
 function closeChat(){chatOpen=false;const c=$('#chat');if(c)c.hidden=true}
 async function sendMsg(x){x=String(x||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,300);if(!x||!db||!G.sala)return;const s=salas.find(z=>z.id===G.sala),seats=s?cleanSeats(s.seats):G.seats;const me=seats.find(z=>z.uid===myId);
- try{await db.collection('salas/'+G.sala+'/msgs').add({u:myId||'',n:(me&&me.name)||myDefaultName()||'Alguien',t:Date.now(),x})}catch(e){}}
+ try{await sdb().collection('salas/'+G.sala+'/msgs').add({u:myId||'',n:(me&&me.name)||myDefaultName()||'Alguien',t:Date.now(),x})}catch(e){}}
 $('#chatQuick').innerHTML=FRASES.map(f=>`<button type="button" class="qf">${esc(f)}</button>`).join('');
 $('#chatQuick').onclick=e=>{const b=e.target.closest('.qf');if(b)sendMsg(b.textContent)};
 $('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value;$('#chatIn').value='';sendMsg(v)};
@@ -1858,17 +1910,19 @@ function lanP(){return CAP().LanSync}
 function myLabel(){return LS.get('car-devname','')||(ADM?'Celular de '+(BASE[0]||'administrador'):'Celular')}
 {const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(!lanMute&&/^car-(games2|jgrec|hist|del|admin)$/.test(k))lanChanged()}}
 function lanChanged(){clearTimeout(lanT);lanT=setTimeout(async()=>{await lanPublish();const d=JSON.stringify(lanPayload());Object.values(LAN.peers).forEach(o=>{if(!o.gone)lanP().push({host:o.host,port:o.port,data:d}).then(()=>{o.ok=Date.now()}).catch(()=>{})})},600)}
-function lanPayload(){return {...exportData(),label:myLabel()}}
+function lanPayload(){return {...exportData(),label:myLabel(),ldocs:LDB.docs}}
 async function lanPublish(){const L=lanP();if(!L||!LAN.on)return;try{await L.setData({data:JSON.stringify(lanPayload())})}catch(e){}}
 async function lanStart(restart){const L=lanP();if(!L||(LAN.on&&!restart))return;try{const dev=exportData().from;
   if(!LAN.on){L.addListener('peer',p=>lanPeer(p));L.addListener('lost',p=>{const o=LAN.peers[p.name];if(o){o.gone=true;renderLan()}});L.addListener('push',e=>lanRecv(e.data,null));setInterval(lanPollAll,15000)}
-  LAN.me=await L.start({name:(myLabel().replace(/[~.]/g,' ')+'~'+dev).slice(0,60)});LAN.on=true;LAN.err='';await lanPublish()}catch(e){LAN.err=String(e.message||e)}renderLan()}
+  LAN.me=await L.start({name:(myLabel().replace(/[~.]/g,' ')+'~'+dev).slice(0,60)});LAN.on=true;LAN.err='';if(!restart)lanSalas();await lanPublish()}catch(e){LAN.err=String(e.message||e)}renderLan()}
 function lanPeer(p){const o=LAN.peers[p.name]||{};Object.assign(o,{name:p.name,host:p.host,port:+p.port,label:o.label||String(p.name).split('~')[0],gone:false});LAN.peers[p.name]=o;renderLan();lanPull(o)}
 async function lanPull(o){try{const r=await lanP().fetch({host:o.host,port:o.port});o.ok=Date.now();o.fail=0;lanRecv(r.data,o)}catch(e){o.fail=Date.now()}renderLan()}
 function lanPollAll(){Object.values(LAN.peers).forEach(o=>{if(!o.gone||Date.now()-(o.ok||0)<60000)lanPull(o)})}
 function lanRecv(txt,o){let d;try{d=JSON.parse(txt)}catch(e){return}if(!d||d.app!=='carioca-y-mas')return;
  if(o){o.label=d.label||o.label;o.adm=!!(d.adm&&d.from===d.adm);o.dev=d.from}else{const p=Object.values(LAN.peers).find(x=>x.dev===d.from);if(p){p.ok=Date.now();p.label=d.label||p.label}}
  if(d.from===exportData().from)return;
+ if(d.t==='doc'){ldbMerge(d.docs);return}
+ if(d.ldocs)ldbMerge(d.ldocs);
  const sig=()=>JSON.stringify([games.map(cKey),LS.get('car-jgrec',[]).map(r=>r.game+r.d+JSON.stringify(r.x&&r.x.sc)+(r.win||[]).join()),HIST]);
  const before=sig();lanMute=true;try{importData(d)}catch(e){}lanMute=false;
  if(sig()!==before){renderAdm();try{renderStats()}catch(e){}if(GAME&&GAME!=='carioca')renderGStats();renderSaldo();lanPublish()}else if(o)renderAdm()}
@@ -1886,6 +1940,26 @@ document.addEventListener('submit',e=>{if(e.target.id==='lanName'){e.preventDefa
  if(e.target.id==='lanMan'){e.preventDefault();const m=$('#lanIp').value.trim().match(/^(\d+\.\d+\.\d+\.\d+):(\d+)$/);if(!m){alert('Escribí la dirección como 192.168.0.12:40123');return}lanPeer({name:'ip~'+m[1]+':'+m[2],host:m[1],port:+m[2]})}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LAN.on)lanPollAll()});
 setTimeout(()=>{if(lanP())lanStart()},400);
+/* ---- mesas online por WiFi: base de datos chica replicada entre celulares ---- */
+var LDB={docs:LS.get('car-ldb',{}),subs:[]},ldbT=null;
+const ldbParent=p=>p.split('/').slice(0,-1).join('/');
+function ldbNotify(){const lim=Date.now()-24*3600e3;for(const k in LDB.docs)if((LDB.docs[k].u||0)<lim)delete LDB.docs[k];LS.set('car-ldb',LDB.docs);LDB.subs.slice().forEach(s=>{try{s.fn()}catch(e){}})}
+function ldbSet(path,data,merge){const cur=LDB.docs[path],nd=data===null?null:(merge&&cur&&cur.d?{...cur.d,...data}:data),u=Math.max(Date.now(),((cur&&cur.u)||0)+1);
+ LDB.docs[path]={d:nd,u,w:myId||''};ldbNotify();lanSendDocs({[path]:LDB.docs[path]})}
+function ldbMerge(docs){if(!docs||typeof docs!=='object')return;let ch=false;for(const p in docs){const i=docs[p],c=LDB.docs[p];if(!i||typeof i.u!=='number')continue;if(!c||i.u>c.u||(i.u===c.u&&String(i.w)>String(c.w))){LDB.docs[p]=i;ch=true}}if(ch)ldbNotify()}
+function lanSendDocs(docs){clearTimeout(ldbT);ldbT=setTimeout(lanPublish,300);const L=lanP();if(!L||!LAN.on)return;const d=JSON.stringify({app:'carioca-y-mas',t:'doc',from:exportData().from,docs});
+ Object.values(LAN.peers).forEach(o=>{if(!o.gone)L.push({host:o.host,port:o.port,data:d}).catch(()=>{})})}
+const lanDb={collection(path){const q={o:null,l:999,
+  add:async data=>{const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);ldbSet(path+'/'+id,data);return {id}},
+  orderBy(f,dir){q.o=[f,dir];return q},limit(n){q.l=n;return q},
+  onSnapshot(cb){const run=()=>{let a=Object.entries(LDB.docs).filter(([p,v])=>v.d&&ldbParent(p)===path).map(([p,v])=>({id:p.split('/').pop(),data:()=>v.d}));
+    if(q.o){const [f,dir]=q.o;a.sort((x,y)=>((x.data()[f]||0)-(y.data()[f]||0))*(dir==='desc'?-1:1))}cb({docs:a.slice(0,q.l)})};const sub={fn:run};LDB.subs.push(sub);setTimeout(run,0);return ()=>{LDB.subs=LDB.subs.filter(x=>x!==sub)}}};return q},
+ doc(path){return {update:async patch=>{const c=LDB.docs[path];if(!c||!c.d)throw new Error('La mesa ya no existe');ldbSet(path,patch,true)},set:async d=>ldbSet(path,d),delete:async()=>ldbSet(path,null),
+  onSnapshot(cb){const run=()=>{const v=LDB.docs[path];cb({exists:!!(v&&v.d),data:()=>v&&v.d})};const sub={fn:run};LDB.subs.push(sub);setTimeout(run,0);return ()=>{LDB.subs=LDB.subs.filter(x=>x!==sub)}}}}};
+function lanSalas(){if(!myId)myId=exportData().from;
+ lanDb.collection('salas').orderBy('upd','desc').limit(30).onSnapshot(sn=>{salas=sn.docs.map(x=>({id:x.id,...x.data()}));renderLobby();
+  if(myId&&!G.sala){const mine=salas.find(x=>x.status!=='fin'&&cleanSeats(x.seats).some(z=>!z.bot&&z.uid===myId));if(mine)watchSala(mine.id)}});renderLobby()}
+
 renderAll();goGame(GAME);
 /* ---- actualizaciones desde GitHub ---- */
 const APP_BUILD='__APP_BUILD__',REPO='sferrarisgeo/carioca-app';
