@@ -300,6 +300,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .gev b{font-size:16px}.gevc{--cw:110px;width:110px}.gevc .cd{width:110px;height:154px;font-size:30px}
 @keyframes gevin{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:none}}
 .dpick.osheet{z-index:60}
+.dpick.mesheet{z-index:70}
 .osheet .obig{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;--cw:58px}
 .osheet .obig .gone{opacity:.4}
 .osheet .obig .cd{width:58px;height:82px;font-size:16px}
@@ -1379,7 +1380,7 @@ addEventListener('pointerup',e=>endDrag(e,false));addEventListener('pointercance
 let salas=[],salaUnsub=null,msgUnsub=null,unread=0,chatOpen=false,msgsArr=[];
 const mySeat=d=>d&&Array.isArray(d.seats)?d.seats.findIndex(s=>s&&!s.bot&&s.uid&&s.uid===myId):-1;
 const cleanSeats=a=>Array.isArray(a)?a.slice(0,4).filter(s=>s&&typeof s==='object').map(s=>({uid:typeof s.uid==='string'?s.uid:'',name:cleanName(s.name)||'Jugador',bot:!!s.bot})):[];
-function myDefaultName(){const n=cleanName(names[myId]);return LS.get('car-myname','')||(n?n.split(' ')[0]:'')||LS.get('car-devname','')}
+function myDefaultName(){const n=cleanName(names[myId]);const me=LS.get('car-me',null);return (me&&me.n)||LS.get('car-myname','')||(n?n.split(' ')[0]:'')||LS.get('car-devname','')}
 function renderLobby(){const box=$('#oList');if(!box)return;
  if(!sdb()){box.innerHTML=window.claude?'<p class="mute" style="margin:0">Para jugar online abrí esta página con tu cuenta de Claude.</p>':'<p class="mute" style="margin:0">Iniciando la red WiFi…</p>';if(0)box.innerHTML='<p class="mute" style="margin:0">En esta versión de la app las mesas online todavía no están: llegan con las cuentas de usuario. Mientras tanto se puede jugar online desde la versión web en Claude.</p>';$('#oCreate').disabled=true;return}
  $('#oCreate').disabled=!myId;if(!$('#oName').value)$('#oName').value=myDefaultName();
@@ -1398,7 +1399,7 @@ async function salaWrite(id,patch){try{await sdb().doc('salas/'+id).update({...p
 $('#oCreate').onclick=async()=>{if(!sdb()||!myId)return;const name=cleanName($('#oName').value)||'Jugador';LS.set('car-myname',name);$('#oErr').innerHTML='';
  try{const ref=await sdb().collection('salas').add({host:myId,created:Date.now(),upd:Date.now(),status:'espera',seats:[{uid:myId,name,bot:false}],st:null,v:0});watchSala(ref.id)}catch(e){$('#oErr').innerHTML='<div class="alert">No se pudo crear la mesa. Necesitás permiso de edición en la página.</div>'}};
 $('#oList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k];const s=salas.find(x=>x.id===(v||'').split(':')[0]);if(!s&&k!=='chat')return;const seats=s?cleanSeats(s.seats):[];
- if(k==='join'){const name=cleanName($('#oName').value)||myDefaultName()||'Jugador';LS.set('car-myname',name);if(seats.length>=4||seats.some(x=>x.uid===myId))return;await salaWrite(s.id,{seats:[...seats,{uid:myId,name,bot:false}]});watchSala(s.id)}
+ if(k==='join'){const name=cleanName($('#oName').value)||myDefaultName()||'Jugador';if(seats.some(x=>!x.bot&&normN(x.name)===normN(name))){$('#oErr').innerHTML=`<div class="alert">En esa mesa ya hay alguien llamado ${esc(name)}. Cambiá tu nombre (por ejemplo ${esc(name)} 2).</div>`;return}LS.set('car-myname',name);if(seats.length>=4||seats.some(x=>x.uid===myId))return;await salaWrite(s.id,{seats:[...seats,{uid:myId,name,bot:false}]});watchSala(s.id)}
  else if(k==='leave'){await salaWrite(s.id,{seats:seats.filter(x=>x.bot||x.uid!==myId)})}
  else if(k==='bot'){const n=seats.filter(x=>x.bot).length+1;await salaWrite(s.id,{seats:[...seats,{uid:'',name:'Máquina '+n,bot:true}]})}
  else if(k==='kick'){const i=+v.split(':')[1];await salaWrite(s.id,{seats:seats.filter((_,j)=>j!==i)})}
@@ -1528,7 +1529,7 @@ function renderSetup(){const g=GAMES[GAME];if(!g||!g.type)return;const s=LS.get(
   <div class="pl" id="jgKnown" style="margin-top:10px"></div><ol class="seat" id="jgSeat" style="margin-top:10px"></ol>`}
  h+=`<div id="jgErr"></div><p><button class="btn p" id="jgStart">Empezar partida</button></p>`;
  $('#p-gnueva').innerHTML=h;renderJgSeat()}
-function knownPeople(){const s=new Set(BASE);jgRecords().forEach(r=>{(r.x&&r.x.tp?r.x.tp.flat():GAMES[r.game]&&GAMES[r.game].type==='counter'?[]:(r.p||[])).forEach(n=>s.add(n))});return [...s]}
+function knownPeople(){const s=new Set(BASE);try{const me=LS.get('car-me',null);if(me&&me.n)s.add(me.n);Object.values(LAN.peers).forEach(o=>{if(o.me&&o.me.n)s.add(o.me.n)})}catch(e){}jgRecords().forEach(r=>{(r.x&&r.x.tp?r.x.tp.flat():GAMES[r.game]&&GAMES[r.game].type==='counter'?[]:(r.p||[])).forEach(n=>s.add(n))});return [...s]}
 function renderTp(){if(!$('#tpl0'))return;const tp=jgSetup.tp,used=tp.flat().map(n=>n.toLowerCase()),known=knownPeople().filter(n=>!used.includes(n.toLowerCase()));
  $('#knownP').innerHTML=known.map(n=>`<option value="${esc(n)}">`).join('');
  [0,1].forEach(i=>{$('#tpl'+i).innerHTML=tp[i].length?tp[i].map((n,j)=>`<li><span class="n">${j+1}</span><b>${esc(n)}</b><button type="button" class="ib" data-tprm="${i}:${j}" aria-label="Sacar a ${esc(n)}">×</button></li>`).join(''):'<li class="empty">Nadie todavía.</li>';
@@ -1922,19 +1923,20 @@ addEventListener('orientationchange',()=>{H0=0;setTimeout(()=>{H0=innerHeight},4
 /* ---- red local: los celulares en la misma WiFi se encuentran y sincronizan ---- */
 var LAN={on:false,peers:{},me:null,err:''},lanMute=false,lanT=null;
 function lanP(){return CAP().LanSync}
-function myLabel(){return LS.get('car-devname','')||(ADM?'Celular de '+(BASE[0]||'administrador'):'Celular')}
+function myLabel(){const m=LS.get('car-me',null);return (m&&m.n)||LS.get('car-devname','')||'Celular'}
 {const _set=LS.set.bind(LS);LS.set=(k,v)=>{_set(k,v);if(!lanMute&&/^car-(games2|jgrec|hist|del|admin)$/.test(k))lanChanged()}}
 function lanChanged(){clearTimeout(lanT);lanT=setTimeout(async()=>{await lanPublish();const d=JSON.stringify(lanPayload());Object.values(LAN.peers).forEach(o=>{if(!o.gone)lanP().push({host:o.host,port:o.port,data:d}).then(()=>{o.ok=Date.now()}).catch(()=>{})})},600)}
-function lanPayload(){return {...exportData(),label:myLabel(),ldocs:LDB.docs}}
+function lanPayload(){return {...exportData(),label:myLabel(),me:LS.get('car-me',null),ldocs:LDB.docs}}
 async function lanPublish(){const L=lanP();if(!L||!LAN.on)return;try{await L.setData({data:JSON.stringify(lanPayload())})}catch(e){}}
 async function lanStart(restart){const L=lanP();if(!L||(LAN.on&&!restart))return;try{const dev=exportData().from;
-  if(!LAN.on){L.addListener('peer',p=>lanPeer(p));L.addListener('lost',p=>{const o=LAN.peers[p.name];if(o){o.gone=true;renderLan()}});L.addListener('push',e=>lanRecv(e.data,null));setInterval(lanPollAll,15000)}
+  if(!LAN.on){L.addListener('peer',p=>lanPeer(p));L.addListener('lost',p=>{const o=LAN.peers[p.name];if(o){o.gone=true;renderLan()}});L.addListener('push',e=>lanRecv(e.data,(e.from&&Object.values(LAN.peers).find(x=>x.host===e.from))||null));setInterval(lanPollAll,15000)}
   LAN.me=await L.start({name:(myLabel().replace(/[~.]/g,' ')+'~'+dev).slice(0,60)});LAN.on=true;LAN.err='';if(!restart)lanSalas();await lanPublish()}catch(e){LAN.err=String(e.message||e)}renderLan()}
-function lanPeer(p){const o=LAN.peers[p.name]||{};Object.assign(o,{name:p.name,host:p.host,port:+p.port,label:o.label||String(p.name).split('~')[0],gone:false});LAN.peers[p.name]=o;renderLan();lanPull(o)}
+function lanPeer(p){const o=LAN.peers[p.name]||{};Object.assign(o,{name:p.name,host:p.host,port:+p.port,label:o.label||String(p.name).split('~')[0],dev:o.dev||String(p.name).split('~')[1]||'',gone:false});LAN.peers[p.name]=o;renderLan();lanPull(o)}
 async function lanPull(o){try{const r=await lanP().fetch({host:o.host,port:o.port});o.ok=Date.now();o.fail=0;lanRecv(r.data,o)}catch(e){o.fail=Date.now()}renderLan()}
 function lanPollAll(){Object.values(LAN.peers).forEach(o=>{if(!o.gone||Date.now()-(o.ok||0)<60000)lanPull(o)})}
 function lanRecv(txt,o){let d;try{d=JSON.parse(txt)}catch(e){return}if(!d||d.app!=='carioca-y-mas')return;
- if(o){o.label=d.label||o.label;o.adm=!!(d.adm&&d.from===d.adm);o.dev=d.from}else{const p=Object.values(LAN.peers).find(x=>x.dev===d.from);if(p){p.ok=Date.now();p.label=d.label||p.label}}
+ if(o){o.label=d.label||o.label;o.adm=!!(d.adm&&d.from===d.adm);o.dev=d.from;if(d.me)o.me=d.me}else{const p=Object.values(LAN.peers).find(x=>x.dev===d.from);if(p){p.ok=Date.now();p.label=d.label||p.label;if(d.me)p.me=d.me}}
+ if(d.me)setTimeout(()=>{meCheck();renderLan()},50);
  if(d.from===exportData().from)return;
  if(d.t==='doc'){ldbMerge(d.docs);return}
  if(d.ldocs)ldbMerge(d.ldocs);
@@ -1944,17 +1946,43 @@ function lanRecv(txt,o){let d;try{d=JSON.parse(txt)}catch(e){return}if(!d||d.app
 const lanAgo=t=>{if(!t)return 'todavía no';const s=Math.round((Date.now()-t)/1000);return s<60?'recién':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'};
 function renderLan(){const D=$('#devs');if(!D||!lanP())return;const ps=Object.values(LAN.peers).filter(o=>!o.gone||Date.now()-(o.ok||0)<60000),n=ps.length;
  $('#live').classList.toggle('on',n>0);$('#livet').textContent=n?`${n+1} conectados`:'Solo vos';
- D.innerHTML=`<div class="lg"><b>${esc(myLabel())}</b> <span class="mute">· este ${ADM?'(administrador)':FOLLOW?'(recibe del administrador)':''} · ${LAN.me&&LAN.me.ip?esc(LAN.me.ip+':'+LAN.me.port):'sin WiFi'}</span></div>`+
-  (ps.length?ps.map(o=>`<div class="lg"><b>${esc(o.label)}</b> <span class="mute">· ${o.adm?'administrador · ':''}${o.fail&&(!o.ok||o.fail>o.ok)?'no responde':'sincronizado '+lanAgo(o.ok)} · ${esc(o.host)}</span></div>`).join(''):`<p class="mute" style="margin:8px 0 0">Buscando otros celulares con la app en esta WiFi… Tienen que estar conectados a la <b>misma red WiFi</b> y con la app abierta.</p>`)+
+ D.innerHTML=`<div class="lg"><b>${esc(myLabel())}</b> <button class="lnkb" data-me="1" style="font-size:13px">cambiar</button> <span class="mute">· este ${ADM?'(administrador)':FOLLOW?'(recibe del administrador)':''} · ${LAN.me&&LAN.me.ip?esc(LAN.me.ip+':'+LAN.me.port):'sin WiFi'}</span></div>`+
+  (ps.length?ps.map(o=>`<div class="lg"><b>${esc((o.me&&o.me.n)||o.label)}</b> <span class="mute">· ${o.adm?'administrador · ':''}${o.fail&&(!o.ok||o.fail>o.ok)?'no responde':'sincronizado '+lanAgo(o.ok)} · ${esc(o.host)}</span></div>`).join(''):`<p class="mute" style="margin:8px 0 0">Buscando otros celulares con la app en esta WiFi… Tienen que estar conectados a la <b>misma red WiFi</b> y con la app abierta.</p>`)+
   (LAN.err?`<p style="color:#d0263a;margin:8px 0 0">${esc(LAN.err)}</p>`:'')+
-  `<details style="margin-top:10px"><summary class="mute" style="cursor:pointer">Nombre de este celular y conexión manual</summary>
-   <form id="lanName" class="row" style="flex-wrap:nowrap;margin-top:8px"><label class="sr" for="lanNm">Nombre de este celular</label><input class="inp" id="lanNm" maxlength="24" value="${esc(LS.get('car-devname',''))}" placeholder="Ej.: Tablet de la casa" style="flex:1;min-width:0"><button class="btn" type="submit">Guardar</button></form>
+  `<details style="margin-top:10px"><summary class="mute" style="cursor:pointer">Nombre y conexión manual</summary>
+   <p style="margin:8px 0 0">Quién usa este dispositivo: <b>${esc(meName()||'sin nombre')}</b> <button class="lnkb" data-me="1">Cambiar</button></p>
    <p class="mute" style="margin:10px 0 4px">Si no se encuentran solos (algunos routers lo bloquean), escribí en el otro celular la dirección de este: <b>${LAN.me&&LAN.me.ip?esc(LAN.me.ip+':'+LAN.me.port):'—'}</b></p>
    <form id="lanMan" class="row" style="flex-wrap:nowrap"><label class="sr" for="lanIp">Dirección del otro celular</label><input class="inp" id="lanIp" placeholder="192.168.0.12:40123" inputmode="decimal" style="flex:1;min-width:0"><button class="btn" type="submit">Conectar</button></form></details>`}
 document.addEventListener('submit',e=>{if(e.target.id==='lanName'){e.preventDefault();LS.set('car-devname',cleanName($('#lanNm').value)||'');lanStart(true);renderAdm()}
  if(e.target.id==='lanMan'){e.preventDefault();const m=$('#lanIp').value.trim().match(/^(\d+\.\d+\.\d+\.\d+):(\d+)$/);if(!m){alert('Escribí la dirección como 192.168.0.12:40123');return}lanPeer({name:'ip~'+m[1]+':'+m[2],host:m[1],port:+m[2]})}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LAN.on)lanPollAll()});
 setTimeout(()=>{if(lanP())lanStart()},400);
+/* ---- quién usa este dispositivo (nombre único entre los conectados) ---- */
+const normN=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function meObj(){const m=LS.get('car-me',null);return m&&m.n?m:null}
+function meName(){const m=meObj();return m?m.n:''}
+function takenNames(){const out={};Object.values(LAN.peers).forEach(o=>{if(o.gone&&Date.now()-(o.ok||0)>60000)return;if(o.me&&o.me.n)out[normN(o.me.n)]={n:o.me.n,by:o.label||'otro dispositivo',t:o.me.t||0,dev:o.dev||''}});return out}
+function nameSuggest(n){const T=takenNames(),out=[];for(const x of [n+' 2',n+' 3',n+' B',n+' P',n+' C']){if(!T[normN(x)])out.push(x);if(out.length>=3)break}return out}
+function nameSheet(why){const cur=meName(),T=takenNames(),known=[...new Set([...BASE,...knownPeople()])].filter(n=>n!==cur);
+ const msg=why==='conflict'?`<p style="margin:0;color:#d0263a">El nombre <b>${esc(cur)}</b> ya lo está usando otro dispositivo conectado. Elegí uno diferente.</p>`:'<p style="margin:0">Poné el nombre de la persona que usa este dispositivo. Se usa en las mesas online, en la lista de conectados y como jugador por defecto.</p>';
+ const o=sheet(`<b style="font-size:19px">¿Quién usa este dispositivo?</b>${msg}
+  <label class="sr" for="meIn">Nombre</label><input class="inp" id="meIn" maxlength="20" autocomplete="off" placeholder="Ej.: Gloria" value="${why==='conflict'?'':esc(cur)}">
+  <div class="pl" id="meKnown">${known.slice(0,10).map(n=>{const t=T[normN(n)];return `<button type="button" data-men="${esc(n)}" ${t?'disabled title="Lo usa otro dispositivo"':''}>${esc(n)}${t?' · en uso':''}</button>`}).join('')}</div>
+  <div id="meErr" style="min-height:18px"></div>
+  <div class="row"><button class="btn p" data-a="ok">Guardar</button>${why==='conflict'?'':'<button class="btn" data-a="x">Más tarde</button>'}</div>`,(e,o)=>{const k=e.target.closest('[data-men]');if(k){o.querySelector('#meIn').value=k.dataset.men;o.querySelector('#meErr').innerHTML='';return}
+  const sg=e.target.closest('[data-sug]');if(sg){o.querySelector('#meIn').value=sg.dataset.sug;o.querySelector('#meErr').innerHTML='';return}
+  const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='x'){o.remove();return}
+  const n=cleanName(o.querySelector('#meIn').value),er=o.querySelector('#meErr');if(!n){er.innerHTML='<span style="color:#d0263a">Escribí un nombre.</span>';return}
+  const t=takenNames()[normN(n)];if(t){er.innerHTML=`<span style="color:#d0263a"><b>${esc(t.n)}</b> ya lo usa otro dispositivo conectado. Probá con:</span> ${nameSuggest(t.n).map(x=>`<button type="button" class="btn" data-sug="${esc(x)}" style="min-height:34px;padding:2px 10px">${esc(x)}</button>`).join(' ')}`;return}
+  setMe(n);o.remove()},why==='conflict'?'mesheet lock':'mesheet');
+ if(why==='conflict')o.addEventListener('click',e=>{if(e.target===o)e.stopImmediatePropagation()},true)}
+function setMe(n){const prev=meObj();LS.set('car-me',{n,t:prev&&normN(prev.n)===normN(n)?prev.t:Date.now()});LS.set('car-myname',n);LS.set('car-devname',n);const oi=$('#oName');if(oi)oi.value=n;
+ if(lanP())lanStart(true).then(()=>lanChanged());renderLan();renderAdm();renderLobby()}
+function meCheck(){const m=meObj();if(!m||$('.mesheet'))return;const t=takenNames()[normN(m.n)];if(!t)return;
+ const mine=[m.t||0,exportData().from],theirs=[t.t||0,t.dev];if(mine[0]>theirs[0]||(mine[0]===theirs[0]&&String(mine[1])>String(theirs[1])))nameSheet('conflict')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-me]'))nameSheet('edit')});
+setTimeout(()=>{if(lanP()&&!meName())nameSheet('first')},2500);
+
 /* ---- mesas online por WiFi: base de datos chica replicada entre celulares ---- */
 var LDB={docs:LS.get('car-ldb',{}),subs:[]},ldbT=null;
 const ldbParent=p=>p.split('/').slice(0,-1).join('/');
