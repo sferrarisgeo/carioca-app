@@ -325,6 +325,55 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .dsheet button.sv{color:var(--felt);font-weight:800}
 .dsheet button.turn{border-color:var(--felt)}
 .dsheet .dt{font-weight:800;font-size:17px}
+/* feria de gemas */
+.fgdesc{}@media(max-height:780px){.fgdesc{display:none}}
+.fgset{display:grid;grid-template-columns:auto 1fr;gap:14px}
+.fgw{gap:6px}
+.fgtop{display:flex;gap:5px;align-items:stretch}
+.fgpl{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:4px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:3px 7px;font:inherit;cursor:pointer;text-align:left}
+.fgpl b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fgpl small{grid-column:1/-1;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.fgpl .fgpts{font-size:20px;font-weight:800;grid-row:span 2;font-variant-numeric:tabular-nums}
+.fgpl.on{border-color:var(--felt);box-shadow:inset 0 0 0 1.5px var(--felt)}
+.fgrd{font-size:11px;font-weight:700;color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.fgnob{display:flex;gap:5px;justify-content:center}
+.fgn{display:flex;align-items:center;gap:4px;background:light-dark(#f6efe0,#2a2618);border:1px solid light-dark(#d9c9a3,#5a4e2c);border-radius:8px;padding:3px 6px}
+.fgn b{font-size:16px;color:light-dark(#8a6400,#e3b02a)}.fgn span{display:flex;gap:2px}
+.fgn i,.fgk i{font-style:normal;display:grid;place-items:center;width:17px;height:17px;border-radius:4px;border:1.5px solid;font-size:11px;font-weight:800}
+.fgrows{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:5px}
+.fgrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-height:0}
+.fgd{border:none;border-radius:9px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;cursor:pointer;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 6px,transparent 6px 12px)}
+.fgd b{font-size:18px;letter-spacing:.05em}.fgd small{font-size:12px;opacity:.85}.fgd:disabled{opacity:.55;cursor:default}
+.fgd.l0{background-color:#3b7d4f}.fgd.l1{background-color:#b7791f}.fgd.l2{background-color:#3d5a9e}
+.fgslot{border:0;padding:0;background:none;cursor:pointer;min-height:0;border-radius:9px;display:flex}
+.fgslot:disabled{cursor:default}.fgslot.ok .fgc{box-shadow:0 0 0 2.5px #e3b02a}
+.fgc{position:relative;flex:1;border-radius:9px;border:1px solid var(--line);background:var(--card);overflow:hidden;min-height:0}
+.fgc.l0{background:linear-gradient(180deg,light-dark(#e3f1e6,#1d3325) 0 34%,var(--card) 34%)}
+.fgc.l1{background:linear-gradient(180deg,light-dark(#f7ead2,#3a2e17) 0 34%,var(--card) 34%)}
+.fgc.l2{background:linear-gradient(180deg,light-dark(#e0e7f6,#1d2740) 0 34%,var(--card) 34%)}
+.fgc.empty{background:var(--chip);border-style:dashed}
+.fgp{position:absolute;left:6px;top:1px;font-size:22px;font-weight:800;color:var(--ink)}
+.fgb{position:absolute;right:3px;top:3px}
+.fgk{position:absolute;left:4px;bottom:4px;display:flex;flex-direction:column-reverse;gap:2px}
+.fgbank{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.fgt{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;font:700 16px Rubik,sans-serif;cursor:pointer;padding:2px}
+.fgt:disabled{opacity:.6;cursor:default}.fgt.sel{border-color:var(--felt);box-shadow:inset 0 0 0 2px var(--felt);opacity:1}
+.fgt em{position:absolute;top:-8px;right:-4px;background:var(--felt);color:#fff;font-style:normal;font-size:11px;border-radius:999px;padding:0 5px}
+.fgme{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
+.fgmine{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
+.fgm{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:14px}.fgm b{line-height:1}
+.fgbon{display:grid;place-items:center;min-width:22px;height:16px;border-radius:4px;border:1.5px solid;font-size:11px;font-weight:800}
+.fgbon.gold{border:0;color:var(--mute)}
+.fgres{display:grid;grid-template-columns:repeat(3,40px);gap:3px}
+.fgslot.sm .fgp{font-size:13px;left:3px}.fgslot.sm .fgb svg{width:12px;height:12px}.fgslot.sm .fgk i{width:11px;height:11px;font-size:8px;border-width:1px}.fgslot.sm .fgk{gap:1px;left:2px;bottom:2px}
+.fgslot.none{border:1.5px dashed var(--line);border-radius:9px}
+.fgbar{display:flex;align-items:center;gap:6px;min-height:44px}
+.fgmsg{flex:1;font-size:14px;font-weight:600;line-height:1.2;overflow:hidden}.fgmsg small{display:block;font-weight:400;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgbar .btn{min-height:42px;padding:4px 14px}
+@keyframes fgfl{0%{transform:scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+.fgslot.flash .fgc{animation:fgfl .6s ease}
+@media(prefers-reduced-motion:reduce){.fgslot.flash .fgc{animation:none}}
+.fgsh{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start}.fgbig{display:flex;height:130px}.fgbig .fgc{flex:1}
+.fgdis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fgdis .btn{min-height:52px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px}
 /* splendor */
 .gtk{display:inline-block;vertical-align:middle;flex:none}
 .slgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}
@@ -518,6 +567,7 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 <section class="view" id="v-greglas"></section>
 <section class="view" id="v-ganotar"><div class="pane on" id="p-gnueva"></div><div class="pane" id="p-gplan"></div></section>
 <section class="view" id="v-gstats"><div class="pane on" id="p-gsum"></div></section>
+<section class="view" id="v-gjugar"><div class="pane on" id="p-fgnueva"></div><div class="pane" id="p-fgmesa"></div></section>
 <section class="view" id="v-reglas">
   <div class="pane on" id="p-mazo">
     <h2>El mazo</h2>
@@ -883,7 +933,7 @@ function show(v,pane){cur=v;const V=VIEWS[v];$('#ttl').textContent=V.t;$('#sub')
  $('#chips').innerHTML=V.tabs.length>1?V.tabs.map(([id,l])=>`<button role="tab" data-p="${id}">${l}</button>`).join(''):'';
  tab(pane||$('#v-'+v+' .pane.on').id.slice(2));if(v==='stats')renderStats();if(v==='gstats'&&typeof renderGStats==='function')renderGStats();if(room)room.presence({tab:v}).catch(()=>{});scrollTo(0,0)}
 function tab(id){$$('#v-'+cur+' .pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));
- $$('#chips button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));if(id==='gplan'&&typeof fitBoard==='function'){requestAnimationFrame(fitBoard);setTimeout(landCheck,50)}}
+ $$('#chips button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));if(id==='gplan'&&typeof fitBoard==='function'){requestAnimationFrame(fitBoard);setTimeout(landCheck,50)}if(id==='fgmesa'&&typeof fgFit==='function')requestAnimationFrame(fgFit)}
 $('.nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.p)};
 
@@ -1495,6 +1545,109 @@ const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr
 const bx=h=>`<div class="box">${h}</div>`;
 const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,25],[72,25],[28,50],[72,50],[28,75],[72,75]]};
 const die=(n,z=32)=>`<svg class="die" width="${z}" height="${z}" viewBox="0 0 100 100" aria-label="dado ${n}" role="img"><rect x="4" y="4" width="92" height="92" rx="20" fill="#fff" stroke="#c9c9c9" stroke-width="4"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${n===1?'#d0263a':'#1a1a1a'}"/>`).join('')}</svg>`;
+const FG=(()=>{
+const C=['w','u','g','r','k'],ALL=[...C,'o'];
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Mazo propio: plantillas de costo por nivel. Cada entrada: [puntos,[cantidades]] ; las cantidades se reparten en colores distintos del bono, rotando. */
+const T1=[[0,[1,1,1]],[0,[2,1]],[0,[1,1,1,1]],[0,[2,2]],[0,[3]],[0,[2,1,1]],[0,[1,2,2]],[1,[4]]];
+const T2=[[1,[3,2,2]],[1,[2,2,3]],[2,[5]],[2,[4,2,1]],[2,[5,3]],[3,[6]]];
+const T3=[[3,[5,3,3,3]],[4,[7]],[4,[6,3,3]],[5,[7,3]]];
+function makeDeck(){const d=[[],[],[]];let id=0;
+ [T1,T2,T3].forEach((T,lv)=>C.forEach((c,ci)=>T.forEach(([p,q],ti)=>{const cost={};const others=C.filter(x=>x!==c);
+  const off=(ci+ti+lv)%4;q.forEach((n,k)=>{let col;if(lv===2&&p===5&&k===1)col=c;else if(lv===1&&p===2&&q.length===2&&k===1)col=c;else col=others[(off+k)%4];cost[col]=(cost[col]||0)+n});
+  d[lv].push({id:id++,lv,c,p,cost})})));return d}
+function makePatrons(){const P=[];C.forEach((c,i)=>{P.push({id:'p'+i,req:{[c]:4,[C[(i+1)%5]]:4}});P.push({id:'q'+i,req:{[c]:3,[C[(i+2)%5]]:3,[C[(i+3)%5]]:3}})});return P}
+const TOK={2:4,3:5,4:7};
+function newGame(names,ais,seed,dif){const r=rng(seed||Date.now());const d=makeDeck().map(x=>shuffle(x,r));const n=names.length;
+ const bank={};C.forEach(c=>bank[c]=TOK[n]);bank.o=5;
+ const S={v:1,seed:seed||Date.now(),dif:dif||'normal',n,bank,decks:d,row:d.map(x=>x.splice(0,4)),nob:shuffle(makePatrons(),r).slice(0,n+1),
+  pl:names.map((nm,i)=>({name:nm,ai:!!ais[i],tok:Object.fromEntries(ALL.map(c=>[c,0])),bon:Object.fromEntries(C.map(c=>[c,0])),pts:0,cards:0,res:[],nob:0,turns:0})),
+  cur:0,round:1,last:false,over:false,log:[],pend:null,rs:Math.floor(r()*1e9)};return S}
+const tokN=p=>ALL.reduce((a,c)=>a+p.tok[c],0);
+function need(p,card){let gold=0;const pay={};C.forEach(c=>{const n=Math.max(0,(card.cost[c]||0)-p.bon[c]);const t=Math.min(n,p.tok[c]);pay[c]=t;gold+=n-t});pay.o=gold;return pay}
+function canBuy(p,card){return need(p,card).o<=p.tok.o}
+function deficit(p,card){return need(p,card).o-p.tok.o}
+function legalTake(S,sel){/* sel: array of colors */const b=S.bank;if(!sel.length||sel.some(c=>c==='o'))return false;
+ if(sel.length===2&&sel[0]===sel[1])return b[sel[0]]>=4;
+ const u=new Set(sel);if(u.size!==sel.length)return false;if(sel.some(c=>b[c]<1))return false;
+ const avail=C.filter(c=>b[c]>0).length;return sel.length===Math.min(3,avail)||(sel.length<3&&sel.length===avail)}
+function lg(S,t){S.log.push(t);if(S.log.length>60)S.log.shift()}
+function refill(S,lv,i){const nx=S.decks[lv].shift();if(nx)S.row[lv][i]=nx;else S.row[lv][i]=null}
+const GN={w:'Cuarzo',u:'Turquesa',g:'Jade',r:'Rodocrosita',k:'Ónix',o:'Oro'};
+function doTake(S,sel){const p=S.pl[S.cur];if(!legalTake(S,sel))return false;sel.forEach(c=>{S.bank[c]--;p.tok[c]++});lg(S,`${p.name} tomó ${sel.map(c=>GN[c]).join(', ')}`);S.lastAct={t:'take',sel};return true}
+function doReserve(S,lv,i){const p=S.pl[S.cur];if(p.res.length>=3)return false;let card;
+ if(i===-1){card=S.decks[lv].shift();if(!card)return false}else{card=S.row[lv][i];if(!card)return false;refill(S,lv,i)}
+ p.res.push(card);if(S.bank.o>0){S.bank.o--;p.tok.o++}lg(S,`${p.name} reservó una carta de nivel ${'I'.repeat(lv+1)}`);S.lastAct={t:'res',lv,i};return true}
+function doBuy(S,lv,i){/* i>=0 fila; lv==='r' reservada i */const p=S.pl[S.cur];let card=lv==='r'?p.res[i]:S.row[lv][i];if(!card||!canBuy(p,card))return false;
+ const pay=need(p,card);ALL.forEach(c=>{p.tok[c]-=pay[c];S.bank[c]+=pay[c]});p.bon[card.c]++;p.pts+=card.p;p.cards++;
+ if(lv==='r')p.res.splice(i,1);else refill(S,lv,i);lg(S,`${p.name} compró ${GN[card.c]}${card.p?' (+'+card.p+')':''}`);S.lastAct={t:'buy',lv,i,card};return true}
+function overflow(S){const p=S.pl[S.cur];return Math.max(0,tokN(p)-10)}
+function discard(S,c){const p=S.pl[S.cur];if(p.tok[c]<1)return false;p.tok[c]--;S.bank[c]++;return true}
+function patronsFor(S,p){return S.nob.filter(n=>Object.entries(n.req).every(([c,v])=>p.bon[c]>=v))}
+function takePatron(S,id){const p=S.pl[S.cur],k=S.nob.findIndex(n=>n.id===id);if(k<0)return;S.nob.splice(k,1);p.nob++;p.pts+=3;lg(S,`${p.name} recibió una visita (+3)`)}
+function endTurn(S){const p=S.pl[S.cur];p.turns++;if(p.pts>=15&&!S.last){S.last=true;lg(S,`${p.name} llegó a ${p.pts}: última ronda`)}
+ S.cur=(S.cur+1)%S.n;if(S.cur===0){if(S.last){S.over=true}else S.round++}}
+function hasMove(S){const p=S.pl[S.cur];if(C.some(c=>S.bank[c]>0))return true;if(p.res.length<3&&(S.row.some(r=>r.some(Boolean))||S.decks.some(d=>d.length)))return true;
+ return S.row.some(r=>r.some(c=>c&&canBuy(p,c)))||p.res.some(c=>canBuy(p,c))}
+function winners(S){const mx=Math.max(...S.pl.map(p=>p.pts)),top=S.pl.map((p,i)=>i).filter(i=>S.pl[i].pts===mx),mc=Math.min(...top.map(i=>S.pl[i].cards));return top.filter(i=>S.pl[i].cards===mc)}
+/* ---- compu ---- */
+function visible(S){const a=[];S.row.forEach((r,lv)=>r.forEach((c,i)=>{if(c)a.push({card:c,lv,i})}));return a}
+function colorWant(S,p){/* cuánto le sirve cada color de bono: visitas a medio camino */const w={};C.forEach(c=>w[c]=0);
+ S.nob.forEach(n=>{const miss=Object.entries(n.req).reduce((a,[c,v])=>a+Math.max(0,v-p.bon[c]),0);Object.entries(n.req).forEach(([c,v])=>{if(p.bon[c]<v)w[c]+=3/(1+miss)})});return w}
+function cardValue(S,p,card,w){const late=Math.min(1,(p.pts+p.cards*0.3)/12);return card.p*(1.2+late)+ (1-late*0.7)*(0.8+w[card.c]) }
+function aiPlan(S){const p=S.pl[S.cur],w=colorWant(S,p),R=rng(S.rs++),easy=S.dif==='facil';
+ const vis=visible(S),opts=vis.map(o=>({...o,src:'row'})).concat(p.res.map((c,i)=>({card:c,lv:'r',i,src:'res'})));
+ const buy=opts.filter(o=>canBuy(p,o.card)).map(o=>({o,v:cardValue(S,p,o.card,w)+(o.src==='res'?0.6:0)-need(p,o.card).o*0.15+(easy?R()*1.5:0)})).sort((a,b)=>b.v-a.v);
+ // objetivo
+ const kk=(easy?0.5:0.75)+tokN(p)/6;const tg=opts.map(o=>{const d=Math.max(0,deficit(p,o.card));return{o,d,v:(cardValue(S,p,o.card,w)+0.3)/(1+d*kk)+(easy?R()*0.8:0)}}).sort((a,b)=>b.v-a.v);S._tg=tg[0]?tg[0].o.card:null;
+ if(buy.length){const b=buy[0];if(!tg.length||b.v>=tg[0].v*0.8||b.o.card.p>0||p.pts>=11)return{t:'buy',lv:b.o.lv,i:b.o.i}}
+ const T=tg[0];
+ if(T){const miss={};const pay=need(p,T.o.card);C.forEach(c=>{const n=Math.max(0,(T.o.card.cost[c]||0)-p.bon[c]-p.tok[c]);if(n>0)miss[c]=n});
+  const space=10-tokN(p);
+  // reservar si conviene
+  if(p.res.length<3&&S.bank.o>0&&space<=1){if(T.o.src==='row')return{t:'res',lv:T.o.lv,i:T.o.i};const v2=tg.find(x=>x.o.src==='row');if(v2)return{t:'res',lv:v2.o.lv,i:v2.o.i}}
+  if(p.res.length<3&&T.o.src==='row'&&T.o.card.p>=3&&S.bank.o>0&&(space<3||R()<(easy?0.1:0.25)))return{t:'res',lv:T.o.lv,i:T.o.i};
+  const second=tg[1]?tg[1].o.card:null;const score=c=>(miss[c]||0)*3+(second?Math.max(0,(second.cost[c]||0)-p.bon[c]-p.tok[c]):0)+w[c]*0.5+(easy?R():0)+S.bank[c]*0.01;
+  const av=C.filter(c=>S.bank[c]>0).sort((a,b)=>score(b)-score(a));
+  const two=Object.entries(miss).find(([c,n])=>n>=2&&S.bank[c]>=4);
+  if(two&&(Object.keys(miss).length===1||space<3)&&space>=1)return{t:'take',sel:[two[0],two[0]]};
+  if(av.length){const sel=av.slice(0,Math.min(3,av.length));if(legalTake(S,sel)&&(space>=3||sel.some(c=>miss[c])))return{t:'take',sel}}
+  if(p.res.length<3&&T.o.src==='row')return{t:'res',lv:T.o.lv,i:T.o.i};
+ }
+ if(buy.length)return{t:'buy',lv:buy[0].o.lv,i:buy[0].o.i};
+ const av=C.filter(c=>S.bank[c]>0);if(av.length){const sel=av.slice(0,3);if(legalTake(S,sel))return{t:'take',sel}}
+ for(const c of C)if(S.bank[c]>=4)return{t:'take',sel:[c,c]};
+ if(p.res.length<3){const v=vis[0];if(v)return{t:'res',lv:v.lv,i:v.i};for(let lv=0;lv<3;lv++)if(S.decks[lv].length)return{t:'res',lv,i:-1}}
+ return{t:'pass'}}
+function aiDiscardColor(S){const p=S.pl[S.cur];/* devuelve el color que menos sirve */const w=colorWant(S,p);const vis=visible(S).map(o=>o.card).concat(p.res);
+ const tg=S._tg;const useful=c=>(tg?Math.max(0,(tg.cost[c]||0)-p.bon[c])*10:0)+vis.reduce((a,card)=>a+Math.max(0,(card.cost[c]||0)-p.bon[c]),0)*0.2+w[c];
+ const have=ALL.filter(c=>p.tok[c]>0&&c!=='o');if(!have.length)return'o';return have.sort((a,b)=>(useful(a)-p.tok[a]*0.5)-(useful(b)-p.tok[b]*0.5))[0]}
+function apply(S,a){if(a.t==='take')return doTake(S,a.sel);if(a.t==='res')return doReserve(S,a.lv,a.i);if(a.t==='buy')return doBuy(S,a.lv,a.i);if(a.t==='pass'){lg(S,S.pl[S.cur].name+' pasó');S.lastAct={t:'pass'};return true}return false}
+
+function clone(S){return JSON.parse(JSON.stringify(S))}
+function evalP(S,i){const p=S.pl[i],w=colorWant(S,p),vis=visible(S).map(o=>o.card).concat(p.res);
+ const dem={};C.forEach(c=>dem[c]=0);vis.forEach(card=>C.forEach(c=>{if((card.cost[c]||0)>p.bon[c])dem[c]+=(1+card.p*0.5)/vis.length}));
+ const late=Math.min(1,p.pts/13);
+ let v=p.pts*(3+late*2)+C.reduce((a,c)=>a+p.bon[c]*(1-late*0.8)*(0.9+dem[c]*1.5+w[c]*0.8),0);
+ let best=0,best2=0;vis.forEach(card=>{const d=Math.max(0,deficit(p,card));const val=(card.p*(2+late*2)+(1-late)*(1+w[card.c]))/(1+d*0.9);if(val>best){best2=best;best=val}else if(val>best2)best2=val});
+ v+=best*1.2+best2*0.5+p.tok.o*0.3+tokN(p)*0.05;return v}
+function legalActs(S){const p=S.pl[S.cur],A=[];const av=C.filter(c=>S.bank[c]>0);
+ if(av.length>=3){for(let a=0;a<av.length;a++)for(let b=a+1;b<av.length;b++)for(let c=b+1;c<av.length;c++)A.push({t:'take',sel:[av[a],av[b],av[c]]})}else if(av.length)A.push({t:'take',sel:av.slice()});
+ C.forEach(c=>{if(S.bank[c]>=4)A.push({t:'take',sel:[c,c]})});
+ S.row.forEach((r,lv)=>r.forEach((card,i)=>{if(!card)return;if(canBuy(p,card))A.push({t:'buy',lv,i});if(p.res.length<3)A.push({t:'res',lv,i})}));
+ p.res.forEach((card,i)=>{if(canBuy(p,card))A.push({t:'buy',lv:'r',i})});return A}
+function aiPlan2(S){const me=S.cur;let best=null,bv=-1e9;
+ for(const a of legalActs(S)){const T=clone(S);if(!apply(T,a))continue;while(overflow(T))discard(T,aiDiscardColor(T));const el=patronsFor(T,T.pl[me]);if(el.length)takePatron(T,el[0].id);
+  let v=evalP(T,me);if(T.pl[me].pts>=15)v+=50;if(a.t==='res')v-=1.2;if(v>bv){bv=v;best=a}}
+ return best||{t:'pass'}}
+/* turno completo de la compu */
+function aiTurn(S){const a=S.dif==='facil'?aiPlan(S):aiPlan2(S);if(!apply(S,a)){apply(S,{t:'pass'})}
+ while(overflow(S))discard(S,aiDiscardColor(S));const p=S.pl[S.cur],el=patronsFor(S,p);if(el.length)takePatron(S,el[0].id);const act=S.lastAct;endTurn(S);return act}
+return {C,ALL,GN,newGame,need,canBuy,legalTake,doTake,doReserve,doBuy,overflow,discard,patronsFor,takePatron,endTurn,winners,aiTurn,tokN,hasMove,makeDeck,makePatrons}})();
+
+const FGP={w:['#efebe1','#9a9384'],u:['#1aa6b9','#0d6f7d'],g:['#3a9d5d','#1f6a3b'],r:['#e2597e','#a3304f'],k:['#2c2c33','#000'],o:['#e3b02a','#a07a10']};
+const fgTok=(c,z=26,lbl)=>{const [f,s]=FGP[c],lt=c==='w'||c==='o';return `<svg class="gtk" width="${z}" height="${z}" viewBox="0 0 40 40" role="img" aria-label="${lbl||FG.GN[c]}"><path d="M20 2L36 11V29L20 38L4 29V11Z" fill="${f}" stroke="${s}" stroke-width="2.5"/><path d="M20 9L29 14V26L20 31L11 26V14Z" fill="${lt?'rgba(0,0,0,.08)':'rgba(255,255,255,.22)'}" stroke="${lt?'rgba(0,0,0,.25)':'rgba(255,255,255,.4)'}" stroke-width="1.4"/></svg>`};
 const GEMS=[['w','Diamante','#f4f4f2','#9a9a9a'],['u','Zafiro','#1f5fd6','#123c8c'],['g','Esmeralda','#16a058','#0b6a39'],['r','Rubí','#d42a2a','#8a1515'],['k','Ónice','#2a2a2a','#000'],['o','Oro','#e8b923','#a37d0c']];
 const gemTok=(k,z=26)=>{const g=GEMS.find(x=>x[0]===k);const lt=k==='w'||k==='o';return `<svg class="gtk" width="${z}" height="${z}" viewBox="0 0 40 40" role="img" aria-label="${g[1]}"><circle cx="20" cy="20" r="18" fill="${g[2]}" stroke="${g[3]}" stroke-width="2.5"/><path d="M20 7L31 16L20 33L9 16Z" fill="${lt?'rgba(0,0,0,.10)':'rgba(255,255,255,.32)'}" stroke="${lt?'rgba(0,0,0,.25)':'rgba(255,255,255,.45)'}" stroke-width="1.5"/><path d="M9 16H31M15 16L20 7L25 16L20 33Z" fill="none" stroke="${lt?'rgba(0,0,0,.2)':'rgba(255,255,255,.35)'}" stroke-width="1"/></svg>`};
 const gemRow=(ks,z=34,lbl=true)=>`<div class="slrow">${ks.map(k=>`<span>${gemTok(k,z)}${lbl?GEMS.find(x=>x[0]===k)[1]:''}</span>`).join('')}</div>`;
@@ -1543,24 +1696,110 @@ const GAMES={
    ['Preparación',()=>bx(`<ol class="r" style="margin:0;padding-left:20px"><li>Mezclá los <b>3 mazos</b> por separado (III arriba, II al medio, I abajo) y revelá <b>4 cartas</b> de cada nivel.</li><li>Revelá tantos <b>nobles</b> como jugadores + 1.</li><li>Poné las <b>5 de oro</b> y las fichas de color según la tabla.</li><li>Empieza el más joven (o por sorteo) y se sigue en sentido horario.</li></ol>`)+bx(tbl(['Jugadores','Fichas por color','Oro','Nobles'],[['2','4','5','3'],['3','5','5','4'],['4','7 (todas)','5','5']]))],
    ['Acciones',()=>bx(`<p style="margin:0 0 4px">En tu turno hacés <b>una sola</b> de estas cuatro:</p>${[[['g','u','r'],'<b>A · 3 de colores distintos.</b> Si quedan menos de 3 colores, una de cada uno. Nunca oro.'],[['u','u'],'<b>B · 2 del mismo color</b>, solo si en la reserva hay <b>4 o más</b> de ese color. Nunca oro.'],[['o'],'<b>C · Reservar 1 carta</b> (visible o la de arriba de un mazo) y tomar 1 oro si queda. Máximo <b>3 reservadas</b>; no se descartan.'],[['w','k'],'<b>D · Comprar 1 carta</b> de la mesa o de tus reservadas pagando su costo. Cada carta tuya es un <b>bono permanente</b> que descuenta 1 de su color; el <b>oro</b> reemplaza cualquier gema. Se repone enseguida.']].map(([g,t])=>`<div class="slac"><span>${g.map(k=>gemTok(k,22)).join('')}</span><p>${t}</p></div>`).join('')}`)],
    ['Fin de turno',()=>bx(`<p style="margin:0 0 8px"><b>1 · Límite de 10 fichas.</b> Si terminás con más de 10 (contando el oro), devolvés las que elijas hasta quedar en 10.</p><p style="margin:0"><b>2 · Visita de un noble.</b> Si tus <b>bonos de cartas</b> cumplen lo que pide un noble visible, te visita solo: tomás la loseta y vale <b>3 puntos</b>. Las fichas en mano no cuentan. Si cumplís con varios, elegís <b>uno</b> (máximo 1 por turno). No es opcional ni gasta la acción.</p>`)+bx(gemRow(['w','u','g','r','k'],28,false)+`<p class="mute" style="margin:0">Ejemplo: un noble que pide 4 rubíes y 4 esmeraldas te visita cuando tenés 4 cartas rojas y 4 verdes compradas.</p>`)],
-   ['Final',()=>bx(`<ul class="r"><li>Cuando alguien llega a <b>15 o más</b> al terminar su turno (cartas + nobles), se activa el final.</li><li>Se completa la <b>ronda en curso</b> para que todos jueguen la misma cantidad de turnos.</li><li>Gana quien tiene <b>más prestigio</b>.</li><li><b>Desempate:</b> gana quien compró <b>menos cartas</b>. Si siguen iguales, comparten la victoria.</li></ul>`)+bx(`<p class="mute" style="margin:0">En el anotador: tocá <b>Compró carta</b> (color y puntos), <b>Noble</b> cuando llega uno y <b>Terminar turno</b>. La app avisa la última ronda y decide el ganador con el desempate.</p>`)]]}
+   ['Final',()=>bx(`<ul class="r"><li>Cuando alguien llega a <b>15 o más</b> al terminar su turno (cartas + nobles), se activa el final.</li><li>Se completa la <b>ronda en curso</b> para que todos jueguen la misma cantidad de turnos.</li><li>Gana quien tiene <b>más prestigio</b>.</li><li><b>Desempate:</b> gana quien compró <b>menos cartas</b>. Si siguen iguales, comparten la victoria.</li></ul>`)+bx(`<p class="mute" style="margin:0">En el anotador: tocá <b>Compró carta</b> (color y puntos), <b>Noble</b> cuando llega uno y <b>Terminar turno</b>. La app avisa la última ronda y decide el ganador con el desempate.</p>`)]]},
+ feria:{n:'Feria de Gemas',d:'Juego propio: juntá piedras, comprá talleres y recibí clientes. Contra la compu.',pl:'2 a 4',vs:true,opts:[],art:()=>`<div class="row" style="gap:3px;padding-bottom:10px">${['w','u','g','r','k','o'].map(k=>fgTok(k,30)).join('')}</div>`,
+  rules:[['Objetivo',()=>bx(`<p style="margin:0 0 8px">Sos joyero en una feria: juntás <b>piedras</b> (cuarzo, turquesa, jade, rodocrosita, ónix y <b>oro</b> comodín), comprás <b>talleres</b> que suman puntos y dan descuento para siempre, y atraés <b>clientes</b> que valen 3.</p><p style="margin:0">Cuando alguien llega a <b>15 puntos</b>, se termina la ronda y gana quien tiene más. Si empatan, gana quien compró <b>menos talleres</b>.</p>`)+bx(`<p style="margin:0">Piedras de cada color: <b>4</b> con 2 jugadores, <b>5</b> con 3 y <b>7</b> con 4. Siempre <b>5 de oro</b>. Clientes en la mesa: jugadores + 1.</p>`)],
+   ['Tu turno',()=>bx(`<p style="margin:0 0 6px">Hacés <b>una</b> de estas cosas:</p>${[[['u','g','r'],'<b>Tres piedras distintas</b> del banco (si quedan menos colores, una de cada uno).'],[['r','r'],'<b>Dos iguales</b>, solo si en el banco quedan 4 o más de ese color.'],[['o'],'<b>Reservar un taller</b> de la mesa o el de arriba de un mazo, y llevarte 1 oro si hay. Hasta 3 reservados.'],[['k'],'<b>Comprar un taller</b> de la mesa o de tus reservados. Pagás su costo menos tus descuentos; el oro reemplaza cualquier piedra.']].map(([g,t])=>`<div class="slac"><span>${g.map(k=>fgTok(k,20)).join('')}</span><p>${t}</p></div>`).join('')}`)],
+   ['Fin de turno',()=>bx(`<p style="margin:0 0 8px"><b>Máximo 10 piedras.</b> Si te pasás, devolvés las que elijas.</p><p style="margin:0 0 8px"><b>Clientes.</b> Si tus talleres (no las piedras en mano) cumplen lo que pide un cliente, te visita solo y suma 3. Uno por turno.</p>${fgPatron({req:{g:4,r:4}})}<p class="mute" style="margin:6px 0 0">Este cliente pide 4 talleres de jade y 4 de rodocrosita.</p>`)],
+   ['La mesa',()=>bx(`<div style="display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center"><div style="display:flex;height:96px">${fgCard({lv:1,c:'u',p:2,cost:{w:4,g:2,k:1}})}</div><p style="margin:0">Arriba a la izquierda los <b>puntos</b>, arriba a la derecha el <b>descuento</b> que da y abajo el <b>costo</b>. Con borde dorado: lo podés comprar.</p></div><ul class="r" style="margin-top:10px"><li>Tocá piedras del banco y después <b>Tomar</b>. Tocá dos veces la misma para llevarte dos.</li><li>Tocá un taller para comprarlo o reservarlo, o un mazo para reservar a ciegas.</li><li>Abajo ves tus piedras y, debajo de cada una, tus descuentos. Tocá un rival para ver lo suyo.</li><li>La partida queda guardada para seguirla después.</li></ul>`)]]}
 };
 const GKEYS=Object.keys(GAMES);
 let GAME=LS.get('car-game','');if(GAME&&!GAMES[GAME])GAME='';
+VIEWS.gjugar={t:'Jugar',s:'',tabs:[['fgnueva','Nueva'],['fgmesa','Mesa']]};
 VIEWS.home={t:'Juegos',s:'¿A qué jugamos?',tabs:[['inicio','Juegos']]};
 VIEWS.greglas={t:'Reglamento',s:'',tabs:[]};VIEWS.ganotar={t:'Anotar',s:'',tabs:[['gnueva','Nueva'],['gplan','Partida']]};VIEWS.gstats={t:'Estadísticas',s:'',tabs:[['gsum','Resumen']]};
 ICON.home='<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>';
-ICON.greglas=ICON.reglas;ICON.gstats=ICON.stats;ICON.ganotar='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>';
-function navKeys(){return GAME==='carioca'?['home','reglas','jugar','stats','cuaderno','red']:GAME?['home','greglas','ganotar','gstats','red']:['home']}
+ICON.greglas=ICON.reglas;ICON.gjugar=ICON.jugar;ICON.gstats=ICON.stats;ICON.ganotar='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>';
+function navKeys(){return GAME==='carioca'?['home','reglas','jugar','stats','cuaderno','red']:GAMES[GAME]&&GAMES[GAME].vs?['home','greglas','gjugar','gstats','red']:GAME?['home','greglas','ganotar','gstats','red']:['home']}
 function renderNav(){$('.nav').style.gridTemplateColumns=`repeat(${navKeys().length},minmax(0,1fr))`;$('.nav').innerHTML=navKeys().map(k=>`<button data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${VIEWS[k].t}</button>`).join('')}
 function renderHome(){$('#gameGrid').innerHTML=GKEYS.map(k=>{const g=GAMES[k];return `<button class="gcard ${k===GAME?'sel':''}" data-game="${k}"><span class="gart">${g.art()}</span><span class="gn">${g.n}</span><span class="gd">${g.d}</span><span class="gp">${g.pl} jugadores</span></button>`}).join('')}
 function goGame(k){GAME=GAMES[k]?k:'';LS.set('car-game',GAME);renderNav();renderHome();
  if(!GAME){show('home');return}const g=GAMES[GAME];document.title=g.n+' · anotador';
  if(GAME==='carioca'){VIEWS.reglas.s='Versión de la casa · 7 manos';show('reglas');return}
- VIEWS.greglas.tabs=g.rules.map((r,i)=>['gr'+i,r[0]]);VIEWS.greglas.s=g.n;VIEWS.ganotar.s=g.n;VIEWS.gstats.s=g.n;
+ VIEWS.greglas.tabs=g.rules.map((r,i)=>['gr'+i,r[0]]);VIEWS.greglas.s=g.n;VIEWS.ganotar.s=g.n;VIEWS.gstats.s=g.n;VIEWS.gjugar.s='Contra la compu';
  $('#v-greglas').innerHTML=g.rules.map((r,i)=>`<div class="pane ${i?'':'on'}" id="p-gr${i}"><h2>${r[0]}</h2>${r[1]()}</div>`).join('');
+ if(g.vs){fgInit();const fs=LS.get('car-fg',null);show(fs&&!fs.over?'gjugar':'greglas',fs&&!fs.over?'fgmesa':undefined);return}
  const st=jgLoad();renderSetup();renderBoard();show(st?'ganotar':'greglas',st?'gplan':undefined)}
 $('#gameGrid').onclick=e=>{const b=e.target.closest('[data-game]');if(b)goGame(b.dataset.game)};
+let FS=null,FSEL=[],FBUSY=false,FFLASH=null;
+const fgHuman=()=>FS?FS.pl.findIndex(p=>!p.ai):-1;
+function fgSaveS(){LS.set('car-fg',FS)}
+function fgCard(c,extra=''){if(!c)return `<div class="fgc empty"></div>`;const cost=FG.C.filter(k=>c.cost[k]);
+ return `<div class="fgc l${c.lv}" ${extra}><span class="fgp">${c.p||''}</span><span class="fgb">${fgTok(c.c,22)}</span><span class="fgk">${cost.map(k=>`<i style="background:${FGP[k][0]};border-color:${FGP[k][1]};color:${k==='w'?'#222':'#fff'}">${c.cost[k]}</i>`).join('')}</span></div>`}
+function fgPatron(n){return `<div class="fgn"><b>3</b><span>${Object.entries(n.req).map(([k,v])=>`<i style="background:${FGP[k][0]};border-color:${FGP[k][1]};color:${k==='w'?'#222':'#fff'}">${v}</i>`).join('')}</span></div>`}
+function fgSetup(){const P=$('#p-fgnueva');if(!P)return;const st=LS.get('car-fgs',{riv:1,dif:'normal',me:''});const me=st.me||myDefaultName()||'Yo';const saved=LS.get('car-fg',null);
+ const known=knownPeople().filter(n=>n!==me).slice(0,6);
+ P.innerHTML=`<h2>Partida contra la compu</h2>${saved&&!saved.over?`<div class="box" style="display:flex;align-items:center;gap:10px"><span style="flex:1">Tenés una partida en curso (ronda ${saved.round}).</span><button class="btn p" data-fg="resume">Seguir</button></div>`:''}
+ <div class="box fgset"><div><h3 style="margin-top:0">Rivales</h3><div class="pl" data-fgo="riv">${[1,2,3].map(n=>`<button aria-pressed="${st.riv===n}" data-v="${n}">${n}</button>`).join('')}</div></div>
+ <div><h3 style="margin-top:0">Dificultad</h3><div class="pl" data-fgo="dif">${[['facil','Fácil'],['normal','Normal']].map(([v,l])=>`<button aria-pressed="${st.dif===v}" data-v="${v}">${l}</button>`).join('')}</div></div></div>
+ <div class="box"><h3 style="margin-top:0">Quién juega</h3><label class="sr" for="fgMe">Tu nombre</label><input class="inp" id="fgMe" maxlength="20" value="${esc(me)}" autocomplete="off"><div class="pl" style="margin-top:8px">${known.map(n=>`<button type="button" data-fgn="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>
+ <p class="mute fgdesc" style="margin:0">Juntá piedras, comprá talleres y recibí clientes. El primero en llegar a <b>15 puntos</b> cierra la ronda final. Las reglas están en Reglamento.</p>
+ <p><button class="btn p" data-fg="start">${saved&&!saved.over?'Empezar una nueva':'Empezar partida'}</button></p>`}
+document.addEventListener('click',e=>{const P=e.target.closest('#p-fgnueva');if(!P)return;const st=LS.get('car-fgs',{riv:1,dif:'normal',me:''});
+ const o=e.target.closest('[data-fgo] button');if(o){const k=o.parentNode.dataset.fgo;st[k]=k==='riv'?+o.dataset.v:o.dataset.v;LS.set('car-fgs',st);o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===o));return}
+ const nb=e.target.closest('[data-fgn]');if(nb){$('#fgMe').value=nb.dataset.fgn;return}
+ const a=e.target.closest('[data-fg]');if(!a)return;
+ if(a.dataset.fg==='resume'){FS=LS.get('car-fg',null);tab('fgmesa');fgRender();fgRun();return}
+ if(a.dataset.fg==='start'){const me=cleanName($('#fgMe').value)||'Yo';st.me=me;LS.set('car-fgs',st);const names=[me],ais=[false];for(let i=0;i<st.riv;i++){names.push(st.riv>1?'Compu '+(i+1):'Compu');ais.push(true)}
+  FS=FG.newGame(names,ais,Date.now()%2147483647,st.dif);FS.t0=Date.now();FS.saved=false;FSEL=[];fgSaveS();tab('fgmesa');fgRender();fgRun()}});
+function fgFit(){const w=$('#fgW');if(!w||!w.offsetParent)return;const r=w.getBoundingClientRect(),top=r.top+scrollY,m=getComputedStyle($('main')),ap=getComputedStyle($('.app'));
+ w.style.height=Math.max(430,Math.floor(innerHeight-top-parseFloat(m.paddingBottom)-parseFloat(ap.paddingBottom)-4))+'px'}
+addEventListener('resize',()=>requestAnimationFrame(fgFit));
+function fgMsg(){if(!FS)return'';if(FS.over)return'Terminó la partida';const p=FS.pl[FS.cur];if(p.ai)return `Juega ${esc(p.name)}…`;
+ if(FSEL.length)return `Elegiste ${FSEL.map(c=>FG.GN[c]).join(', ')}`;return 'Tu turno: tocá piedras, una carta o un mazo'}
+function fgRender(){const P=$('#p-fgmesa');if(!P)return;if(!FS){P.innerHTML='<p class="mute">No hay partida. Empezá una en “Nueva”.</p>';return}
+ const H=fgHuman(),me=FS.pl[H],my=FS.cur===H&&!FS.over&&!FBUSY,last=FS.log[FS.log.length-1]||'';
+ const chips=FS.pl.map((p,i)=>`<button class="fgpl ${i===FS.cur&&!FS.over?'on':''}" data-fgpl="${i}"><b>${esc(p.name)}</b><span class="fgpts">${p.pts}</span><small>🃏${p.cards} ⬢${FG.tokN(p)}${p.res.length?' ✋'+p.res.length:''}</small></button>`).join('');
+ const rows=[2,1,0].map(lv=>`<div class="fgrow"><button class="fgd l${lv}" data-fgdeck="${lv}" ${my&&FS.decks[lv].length&&me.res.length<3?'':'disabled'}><b>${'I'.repeat(lv+1)}</b><small>${FS.decks[lv].length}</small></button>${FS.row[lv].map((c,i)=>`<button class="fgslot ${FFLASH&&FFLASH.lv===lv&&FFLASH.i===i?'flash':''} ${c&&FG.canBuy(me,c)?'ok':''}" data-fgc="${lv}:${i}" ${c?'':'disabled'}>${fgCard(c)}</button>`).join('')}</div>`).join('');
+ const bank=FG.ALL.map(c=>{const n=FSEL.filter(x=>x===c).length;return `<button class="fgt ${n?'sel':''}" data-fgt="${c}" ${my&&c!=='o'&&FS.bank[c]>0?'':'disabled'} aria-label="${FG.GN[c]}: quedan ${FS.bank[c]}">${fgTok(c,30)}<b>${FS.bank[c]}</b>${n?`<em>${n>1?'×2':'✓'}</em>`:''}</button>`}).join('');
+ const mine=FG.ALL.map(c=>`<div class="fgm">${fgTok(c,20)}<b>${me.tok[c]}</b>${c!=='o'?`<span class="fgbon" style="background:${FGP[c][0]};border-color:${FGP[c][1]};color:${c==='w'?'#222':'#fff'}">${me.bon[c]}</span>`:'<span class="fgbon gold">⬢</span>'}</div>`).join('');
+ const res=[0,1,2].map(i=>me.res[i]?`<button class="fgslot sm ${FG.canBuy(me,me.res[i])?'ok':''}" data-fgr="${i}">${fgCard(me.res[i])}</button>`:`<div class="fgslot sm none"></div>`).join('');
+ const can=my&&FG.legalTake(FS,FSEL);
+ P.innerHTML=`<div class="fitw fgw" id="fgW"><div class="fgtop">${chips}<span class="fgrd">R${FS.round}${FS.last?' · final':''}</span></div>
+  <div class="fgnob">${FS.nob.map(fgPatron).join('')||'<span class="mute">Ya no quedan clientes</span>'}</div>
+  <div class="fgrows">${rows}</div>
+  <div class="fgbank">${bank}</div>
+  <div class="fgme"><div class="fgmine">${mine}</div><div class="fgres">${res}</div></div>
+  <div class="fgbar"><span class="fgmsg" aria-live="polite">${fgMsg()}<small>${esc(last)}</small></span>${my?`${FG.hasMove(FS)?'':'<button class="btn" data-fga="pass">Pasar</button>'}<button class="btn" data-fga="clr" ${FSEL.length?'':'disabled'}>Borrar</button><button class="btn p" data-fga="take" ${can?'':'disabled'}>Tomar</button>`:FS.over?`<button class="btn p" data-fga="new">Otra</button>`:''}</div></div>`;
+ requestAnimationFrame(fgFit)}
+function fgToggle(c){const b=FS.bank,cnt=FSEL.filter(x=>x===c).length;
+ if(cnt){if(cnt===1&&FSEL.length===1&&b[c]>=4){FSEL.push(c)}else FSEL=FSEL.filter(x=>x!==c)}
+ else{if(FSEL.length===2&&FSEL[0]===FSEL[1])FSEL=[c];else if(FSEL.length<3)FSEL.push(c)}fgRender()}
+function fgCardSheet(lv,i){const H=fgHuman(),me=FS.pl[H];const c=lv==='r'?me.res[i]:lv==='d'?null:FS.row[lv][i];
+ if(lv==='d'){sheet(`<b style="font-size:18px">Mazo de nivel ${'I'.repeat(i+1)}</b><p class="mute" style="margin:0">Reservás la carta de arriba sin verla${FS.bank.o?' y te llevás 1 oro':''}. Podés tener hasta 3 reservadas.</p><div class="row"><button class="btn p" data-a="res">Reservar</button><button class="btn" data-a="x">Cancelar</button></div>`,(e,o)=>{const a=e.target.closest('[data-a]');if(!a)return;o.remove();if(a.dataset.a==='res')fgAct({t:'res',lv:i,i:-1})});return}
+ const pay=FG.need(me,c),ok=FG.canBuy(me,c),falta=pay.o-me.tok.o;
+ const payTxt=ok?FG.ALL.filter(k=>pay[k]).map(k=>`${fgTok(k,18)}${pay[k]}`).join(' ')||'¡Gratis con tus descuentos!':`Te faltan ${falta} piedra${falta>1?'s':''}`;
+ sheet(`<div class="fgsh"><div class="fgbig">${fgCard(c)}</div><div><b style="font-size:18px">Taller de ${FG.GN[c.c]}</b><p style="margin:4px 0">${c.p?`Vale <b>${c.p}</b> punto${c.p>1?'s':''}. `:''}Te da 1 de descuento de ${FG.GN[c.c]} para siempre.</p><p class="mute" style="margin:0">Pagás: ${payTxt}</p></div></div>
+  <div class="row"><button class="btn p" data-a="buy" ${ok?'':'disabled'}>Comprar</button>${lv!=='r'?`<button class="btn" data-a="res" ${me.res.length<3?'':'disabled'}>Reservar${FS.bank.o?' (+1 oro)':''}</button>`:''}<button class="btn" data-a="x">Cancelar</button></div>`,(e,o)=>{const a=e.target.closest('[data-a]');if(!a)return;o.remove();
+  if(a.dataset.a==='buy')fgAct({t:'buy',lv,i});if(a.dataset.a==='res')fgAct({t:'res',lv,i})})}
+function fgAct(a){const ok=a.t==='take'?FG.doTake(FS,a.sel):a.t==='res'?FG.doReserve(FS,a.lv,a.i):FG.doBuy(FS,a.lv,a.i);if(!ok)return;FSEL=[];FFLASH=null;fgSaveS();fgAfter()}
+function fgAfter(){const ov=FG.overflow(FS);if(ov){fgRender();const me=FS.pl[FS.cur];
+  sheet(`<b style="font-size:18px">Tenés más de 10 piedras</b><p class="mute" style="margin:0">Devolvé <b id="fgOv">${ov}</b>. Tocá las que querés devolver.</p><div class="fgdis">${FG.ALL.map(c=>`<button class="btn" data-dc="${c}" ${me.tok[c]?'':'disabled'}>${fgTok(c,28)}<b>${me.tok[c]}</b></button>`).join('')}</div>`,(e,o)=>{const b=e.target.closest('[data-dc]');if(!b)return;FG.discard(FS,b.dataset.dc);const left=FG.overflow(FS);if(!left){o.remove();fgSaveS();fgAfter();return}o.querySelector('#fgOv').textContent=left;b.querySelector('b').textContent=me.tok[b.dataset.dc];b.disabled=!me.tok[b.dataset.dc]},'fgmodal');return}
+ const p=FS.pl[FS.cur],el=FG.patronsFor(FS,p);
+ if(el.length>1){sheet(`<b style="font-size:18px">Te quieren visitar ${el.length} clientes</b><p class="mute" style="margin:0">Elegí uno (vale 3 puntos).</p><div class="row">${el.map(n=>`<button class="btn" data-pn="${n.id}">${fgPatron(n)}</button>`).join('')}</div>`,(e,o)=>{const b=e.target.closest('[data-pn]');if(!b)return;o.remove();FG.takePatron(FS,b.dataset.pn);fgEnd()},'fgmodal');return}
+ if(el.length)FG.takePatron(FS,el[0].id);fgEnd()}
+function fgEnd(){FG.endTurn(FS);fgSaveS();fgRender();fgRun()}
+function fgRun(){if(!FS)return;if(FS.over){fgFinish();return}const p=FS.pl[FS.cur];if(!p.ai){FBUSY=false;fgRender();return}
+ FBUSY=true;fgRender();setTimeout(()=>{if(!FS||FS.over||!FS.pl[FS.cur].ai){FBUSY=false;return}const act=FG.aiTurn(FS);FFLASH=act&&act.lv!=null&&act.lv!=='r'&&act.i>=0?{lv:act.lv,i:act.i}:null;fgSaveS();fgRender();setTimeout(fgRun,RM&&RM.matches?150:500)},RM&&RM.matches?200:750)}
+function fgFinish(){FBUSY=false;fgRender();const W=FG.winners(FS);
+ if(!FS.saved){FS.saved=true;fgSaveS();const rec={game:'feria',p:FS.pl.map(p=>p.name),win:W.map(i=>FS.pl[i].name),d:Date.now(),dur:Date.now()-(FS.t0||Date.now()),x:{vs:true,dif:FS.dif,tot:FS.pl.map(p=>p.pts),cartas:FS.pl.map(p=>p.cards),nobles:FS.pl.map(p=>p.nob),rondas:FS.round,human:fgHuman()}};
+  const a=LS.get('car-jgrec',[]);a.unshift(rec);LS.set('car-jgrec',a)}
+ const H=fgHuman(),gane=W.includes(H);const tie=W.length===1&&FS.pl.filter(p=>p.pts===FS.pl[W[0]].pts).length>1;
+ sheet(`<b style="font-size:20px">${gane?(W.length>1?'¡Empate! Compartís la victoria':'¡Ganaste!'):'Ganó '+esc(W.map(i=>FS.pl[i].name).join(' y '))}</b>${tie?'<p class="mute" style="margin:0">Desempate: menos cartas compradas.</p>':''}
+  ${tbl(['Jugador','Puntos','Cartas','Clientes'],FS.pl.map((p,i)=>[(W.includes(i)?'🏆 ':'')+esc(p.name),p.pts,p.cards,p.nob]))}<div class="row"><button class="btn p" data-a="new">Otra partida</button><button class="btn" data-a="st">Ver estadísticas</button><button class="btn" data-a="x">Ver la mesa</button></div>`,(e,o)=>{const a=e.target.closest('[data-a]');if(!a)return;o.remove();if(a.dataset.a==='new'){fgSetup();tab('fgnueva')}if(a.dataset.a==='st'){renderGStats();show('gstats')}})}
+document.addEventListener('click',e=>{const P=e.target.closest('#p-fgmesa');if(!P||!FS)return;const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.fgpl!=null){const p=FS.pl[+b.dataset.fgpl];sheet(`<b style="font-size:18px">${esc(p.name)} · ${p.pts} puntos</b><div class="fgmine">${FG.ALL.map(c=>`<div class="fgm">${fgTok(c,22)}<b>${p.tok[c]}</b>${c!=='o'?`<span class="fgbon" style="background:${FGP[c][0]};border-color:${FGP[c][1]};color:${c==='w'?'#222':'#fff'}">${p.bon[c]}</span>`:'<span class="fgbon gold">⬢</span>'}</div>`).join('')}</div><p class="mute" style="margin:0">Arriba las piedras en mano, abajo los descuentos de sus talleres. ${p.cards} cartas, ${p.nob} clientes, ${p.res.length} reservadas.</p><div class="row"><button class="btn" data-a="x">Cerrar</button></div>`,(e,o)=>{if(e.target.closest('[data-a]'))o.remove()});return}
+ if(b.dataset.fga==='new'){fgSetup();tab('fgnueva');return}
+ const H=fgHuman();if(FS.over||FS.cur!==H||FBUSY)return;
+ if(b.dataset.fgt){fgToggle(b.dataset.fgt);return}
+ if(b.dataset.fga==='clr'){FSEL=[];fgRender();return}
+ if(b.dataset.fga==='pass'){FS.log.push(FS.pl[H].name+' pasó');fgEnd();return}
+ if(b.dataset.fga==='take'){fgAct({t:'take',sel:[...FSEL]});return}
+ if(b.dataset.fgc){const [lv,i]=b.dataset.fgc.split(':').map(Number);fgCardSheet(lv,i);return}
+ if(b.dataset.fgr!=null){fgCardSheet('r',+b.dataset.fgr);return}
+ if(b.dataset.fgdeck!=null){fgCardSheet('d',+b.dataset.fgdeck);return}});
+function fgInit(){FS=LS.get('car-fg',null);FSEL=[];FBUSY=false;fgSetup();fgRender();if(FS&&!FS.over)fgRun()}
+
 /* ---- anotador genérico ---- */
 const jgKey=()=>'car-jg-'+GAME;
 let JG=null,jgSetup={players:[],teams:null,opts:{}};
@@ -1578,14 +1817,14 @@ function renderSetup(){const g=GAMES[GAME];if(!g||!g.type)return;const s=LS.get(
   <div class="pl" id="jgKnown" style="margin-top:10px"></div><ol class="seat" id="jgSeat" style="margin-top:10px"></ol>`}
  h+=`<div id="jgErr"></div><p><button class="btn p" id="jgStart">Empezar partida</button></p>`;
  $('#p-gnueva').innerHTML=h;renderJgSeat()}
-function knownPeople(){const s=new Set(BASE);try{const me=LS.get('car-me',null);if(me&&me.n)s.add(me.n);Object.values(LAN.peers).forEach(o=>{if(o.me&&o.me.n)s.add(o.me.n)})}catch(e){}jgRecords().forEach(r=>{(r.x&&r.x.tp?r.x.tp.flat():GAMES[r.game]&&GAMES[r.game].type==='counter'?[]:(r.p||[])).forEach(n=>s.add(n))});return [...s]}
+function knownPeople(){const s=new Set(BASE);try{const me=LS.get('car-me',null);if(me&&me.n)s.add(me.n);Object.values(LAN.peers).forEach(o=>{if(o.me&&o.me.n)s.add(o.me.n)})}catch(e){}jgRecords().forEach(r=>{if(r.x&&r.x.vs)return;(r.x&&r.x.tp?r.x.tp.flat():GAMES[r.game]&&GAMES[r.game].type==='counter'?[]:(r.p||[])).forEach(n=>s.add(n))});return [...s]}
 function renderTp(){if(!$('#tpl0'))return;const tp=jgSetup.tp,used=tp.flat().map(n=>n.toLowerCase()),known=knownPeople().filter(n=>!used.includes(n.toLowerCase()));
  $('#knownP').innerHTML=known.map(n=>`<option value="${esc(n)}">`).join('');
  [0,1].forEach(i=>{$('#tpl'+i).innerHTML=tp[i].length?tp[i].map((n,j)=>`<li><span class="n">${j+1}</span><b>${esc(n)}</b><button type="button" class="ib" data-tprm="${i}:${j}" aria-label="Sacar a ${esc(n)}">×</button></li>`).join(''):'<li class="empty">Nadie todavía.</li>';
   $('#tpk'+i).innerHTML=tp[i].length>=tpMax()?'':known.slice(0,8).map(n=>`<button type="button" data-tpa="${i}" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')})}
 const tpMax=()=>GAME==='mus'?2:GAME==='truco'?(+optVal('por')||3):3;
 function addTp(i,n){n=cleanName(n);if(!n)return;const tp=jgSetup.tp;if(tp[i].length>=tpMax()||tp.flat().some(p=>p.toLowerCase()===n.toLowerCase()))return;tp[i].push(n);LS.set('car-jgs-'+GAME,jgSetup);renderTp()}
-function renderJgSeat(){renderTp();const S=$('#jgSeat');if(!S)return;const known=[...new Set([...BASE,...jgRecords().flatMap(r=>r.p||[])])].filter(n=>!jgSetup.players.some(p=>p.toLowerCase()===n.toLowerCase()));
+function renderJgSeat(){renderTp();const S=$('#jgSeat');if(!S)return;const known=[...new Set([...BASE,...jgRecords().filter(r=>!(r.x&&r.x.vs)).flatMap(r=>r.p||[])])].filter(n=>!jgSetup.players.some(p=>p.toLowerCase()===n.toLowerCase()));
  $('#jgKnown').innerHTML=known.map(n=>`<button type="button" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('');
  S.innerHTML=jgSetup.players.length?jgSetup.players.map((n,i)=>`<li><span class="n">${i+1}</span><b>${esc(n)}</b><button class="ib" data-rm="${i}" aria-label="Sacar a ${esc(n)}">×</button></li>`).join(''):'<li class="empty">Todavía no hay jugadores.</li>'}
 $('#p-gnueva').addEventListener('click',e=>{const o=e.target.closest('[data-opt] button');if(o){jgSetup.opts[o.parentNode.dataset.opt]=o.dataset.v;if(jgSetup.tp)jgSetup.tp=jgSetup.tp.map(a=>a.slice(0,tpMax()));LS.set('car-jgs-'+GAME,jgSetup);o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===o));renderTp();return}
@@ -1789,6 +2028,8 @@ function renderGStats(){const P=$('#p-gsum');if(!P||!GAME||GAME==='carioca')retu
  const dur=R.filter(r=>r.dur>0);let extra='';
  if(GAME==='chinchon'){const ch={},re={};R.forEach(r=>{Object.values((r.x&&r.x.ch)||{}).forEach(j=>{const n=r.p[j];ch[n]=(ch[n]||0)+1});Object.entries((r.x&&r.x.re)||{}).forEach(([j,c])=>{const n=r.p[j];re[n]=(re[n]||0)+c})});
   extra=`<h3>Chinchones y reenganches</h3><div class="box">${tbl(['Jugador','Chinchones','Reenganches'],L.map(n=>[esc(n),ch[n]||0,re[n]||0]))}</div>`}
+ if(GAME==='feria'){const S={};R.forEach(r=>{const x=r.x||{},h=x.human??0,n=(r.p||[])[h];if(!n)return;const o=S[n]=S[n]||{j:0,g:0,sum:0,best:0,f:[0,0],nm:[0,0]};o.j++;if((r.win||[]).includes(n))o.g++;const t=(x.tot||[])[h]||0;o.sum+=t;o.best=Math.max(o.best,t);const k=x.dif==='facil'?'f':'nm';o[k][0]++;if((r.win||[]).includes(n))o[k][1]++});
+  const pc=(a)=>a[0]?`${a[1]}/${a[0]}`:'–';extra=`<h3>Vos contra la compu</h3><div class="box">${Object.keys(S).length?tbl(['Jugador','Ganó','Prom.','Mejor','Fácil','Normal'],Object.entries(S).map(([n,o])=>[esc(n),`${o.g}/${o.j}`,(o.sum/o.j).toFixed(1),o.best,pc(o.f),pc(o.nm)]))+'<p class="mute" style="margin:6px 0 0">Ganadas / jugadas.</p>':'<span class="mute">Todavía no jugaste contra la compu.</span>'}</div>`}
  if(GAME==='splendor'){const S={};R.forEach(r=>{const x=r.x||{};(r.p||[]).forEach((n,j)=>{const o=S[n]=S[n]||{j:0,sum:0,best:0,nob:0,car:0,b:{w:0,u:0,g:0,r:0,k:0}};if(x.tot&&x.tot[j]!=null){o.j++;o.sum+=x.tot[j];o.best=Math.max(o.best,x.tot[j])}o.nob+=(x.nobles&&x.nobles[j])||0;o.car+=(x.cartas&&x.cartas[j])||0;const bb=(x.bon&&x.bon[j])||{};Object.keys(o.b).forEach(k=>o.b[k]+=bb[k]||0)})});
   const fav=o=>{const k=Object.keys(o.b).sort((a,b)=>o.b[b]-o.b[a])[0];return o.b[k]?gemTok(k,20):'–'};const rd=R.filter(r=>r.x&&r.x.rondas);
   extra=`<h3>Prestigio</h3><div class="box">${tbl(['Jugador','Prom.','Mejor','Nobles','Cartas','Gema'],L.map(n=>{const o=S[n]||{j:0};return [esc(n),o.j?(o.sum/o.j).toFixed(1):'–',o.j?o.best:'–',o.nob||0,o.j?(o.car/o.j).toFixed(1):'–',o.j?fav(o):'–']}))}</div><p class="mute" style="margin:6px 0 0">Cartas: promedio comprado por partida · Gema: color de bono que más compra.</p>${rd.length?`<p class="mute" style="margin:2px 0 0">Rondas promedio por partida: <b>${(rd.reduce((a,r)=>a+r.x.rondas,0)/rd.length).toFixed(1)}</b></p>`:''}`}
@@ -1853,8 +2094,8 @@ var ADM=LS.get('car-admin',null),admOpen=false,FOLLOW=LS.get('car-follow',null),
 function canEdit(){return db?!!isOwner:!!(ADM&&admOpen&&!FOLLOW)}
 async function hashPin(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('carioca:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of 'carioca:'+p)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
 function sheet(html,onClick,cls){const o=document.createElement('div');o.className='dpick'+(cls?' '+cls:'');o.innerHTML=`<div role="dialog">${html}</div>`;
- o.addEventListener('click',e=>{if(e.target===o){o.remove();return}onClick&&onClick(e,o)});
- o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=o.querySelector('[data-a="ok"]');if(b){e.preventDefault();b.click()}}if(e.key==='Escape')o.remove()});
+ o.addEventListener('click',e=>{if(e.target===o){if(!o.classList.contains('fgmodal'))o.remove();return}onClick&&onClick(e,o)});
+ o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=o.querySelector('[data-a="ok"]');if(b){e.preventDefault();b.click()}}if(e.key==='Escape'&&!o.classList.contains('fgmodal'))o.remove()});
  document.body.appendChild(o);const f=o.querySelector('input,button');f&&f.focus();return o}
 function pinSheet(nu){sheet(`<b style="font-size:18px">${nu?'Crear PIN de administrador':'Desbloquear edición'}</b><p class="mute" style="margin:0">${nu?'Con este PIN solo vos vas a poder editar y borrar partidas y estadísticas en este celular. Elegí de 4 a 8 números y no lo olvides: no se puede recuperar.':'Ingresá tu PIN de administrador.'}</p>
  <label class="sr" for="pin1">PIN</label><input class="inp" id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">${nu?'<label class="sr" for="pin2">Repetí el PIN</label><input class="inp" id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="Repetí el PIN" autocomplete="off">':''}

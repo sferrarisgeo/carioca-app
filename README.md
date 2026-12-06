@@ -11,6 +11,7 @@ App para Android que lleva el **reglamento**, la **anotación** y las **estadís
 | **Chinchón** | Cortar con −10, chinchón gana la partida, eliminación y reenganche |
 | **Escoba de 15** | Escobas, cartas, oros, siete de oro y sietes por ronda, a 15/21/31 |
 | **Splendor** | Reglamento con fichas de gema, anotador por turnos (cartas por color, prestigio y nobles), aviso de última ronda, desempate por menos cartas, estadísticas por jugador |
+| **Feria de Gemas** (juego propio) | Contra la compu (1 a 3 rivales, fácil o normal): piedras, talleres con descuento y clientes, mesa en una sola pantalla, partida guardada, estadísticas |
 
 ## Instalar en el celular
 
