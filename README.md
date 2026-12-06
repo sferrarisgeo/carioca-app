@@ -10,6 +10,7 @@ App para Android que lleva el **reglamento**, la **anotación** y las **estadís
 | **Rummy** (cartas) | Planilla por rondas, límite de eliminación configurable |
 | **Chinchón** | Cortar con −10, chinchón gana la partida, eliminación y reenganche |
 | **Escoba de 15** | Escobas, cartas, oros, siete de oro y sietes por ronda, a 15/21/31 |
+| **Splendor** | Reglamento con fichas de gema, anotador por turnos (cartas por color, prestigio y nobles), aviso de última ronda, desempate por menos cartas, estadísticas por jugador |
 
 ## Instalar en el celular
 

@@ -325,6 +325,37 @@ nav.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;bac
 .dsheet button.sv{color:var(--felt);font-weight:800}
 .dsheet button.turn{border-color:var(--felt)}
 .dsheet .dt{font-weight:800;font-size:17px}
+/* splendor */
+.gtk{display:inline-block;vertical-align:middle;flex:none}
+.slgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}
+.slgrid.n2{grid-template-columns:1fr}
+.slgrid.n3>:last-child{grid-column:span 2}
+.slp{position:relative;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:4px;cursor:pointer;font:inherit;min-height:0;overflow:hidden;text-align:left}
+.slp.sel{border-color:var(--felt);box-shadow:inset 0 0 0 2px var(--felt)}
+.slp.turn .sln::after{content:' · juega';color:var(--ok);font-weight:700;font-size:12px}
+.slp.slwin{border-color:#e8b923;box-shadow:inset 0 0 0 2px #e8b923}
+.slhd{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.sln{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slpt{font-size:clamp(34px,11vw,60px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.slpt small{font-size:13px;font-weight:600;color:var(--mute)}
+.slbar{height:6px;border-radius:4px;background:var(--chip);overflow:hidden}.slbar div{height:100%;background:var(--felt)}
+.slp.sllast .slbar div{background:#e8b923}
+.slgem{display:flex;justify-content:space-between;gap:1px}
+.slgem span{display:flex;align-items:center;gap:1px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.slgem span.z{opacity:.35}
+.slft{font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.slact{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+.slact .btn{min-height:50px;padding:4px;font-size:14px;line-height:1.15;font-weight:600}
+.slact .btn small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.slwho{font-size:13px;color:var(--mute);text-align:center;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dpick .slc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dpick .slc .btn{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:4px 2px}
+.dpick .slc .btn[aria-pressed=true]{border-color:var(--felt);box-shadow:inset 0 0 0 2px var(--felt)}
+.dpick .slv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.dpick .slv .btn{min-height:52px;font-size:20px;font-weight:800}
+.slac{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px solid var(--line)}.slac span{display:flex;flex-wrap:wrap;gap:2px;padding-top:2px}.slac p{margin:0}
+.slrow{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:8px}.slrow span{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}
+@media(min-width:700px){.slgrid.n2{grid-template-columns:1fr 1fr}.slgrid.n4,.slgrid.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .die{display:inline-block;vertical-align:middle}
 .dpick{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 .dpick>div{background:var(--card);color:var(--ink);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px 22px;display:grid;gap:10px}
@@ -1464,6 +1495,9 @@ const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr
 const bx=h=>`<div class="box">${h}</div>`;
 const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,25],[72,25],[28,50],[72,50],[28,75],[72,75]]};
 const die=(n,z=32)=>`<svg class="die" width="${z}" height="${z}" viewBox="0 0 100 100" aria-label="dado ${n}" role="img"><rect x="4" y="4" width="92" height="92" rx="20" fill="#fff" stroke="#c9c9c9" stroke-width="4"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${n===1?'#d0263a':'#1a1a1a'}"/>`).join('')}</svg>`;
+const GEMS=[['w','Diamante','#f4f4f2','#9a9a9a'],['u','Zafiro','#1f5fd6','#123c8c'],['g','Esmeralda','#16a058','#0b6a39'],['r','Rubí','#d42a2a','#8a1515'],['k','Ónice','#2a2a2a','#000'],['o','Oro','#e8b923','#a37d0c']];
+const gemTok=(k,z=26)=>{const g=GEMS.find(x=>x[0]===k);const lt=k==='w'||k==='o';return `<svg class="gtk" width="${z}" height="${z}" viewBox="0 0 40 40" role="img" aria-label="${g[1]}"><circle cx="20" cy="20" r="18" fill="${g[2]}" stroke="${g[3]}" stroke-width="2.5"/><path d="M20 7L31 16L20 33L9 16Z" fill="${lt?'rgba(0,0,0,.10)':'rgba(255,255,255,.32)'}" stroke="${lt?'rgba(0,0,0,.25)':'rgba(255,255,255,.45)'}" stroke-width="1.5"/><path d="M9 16H31M15 16L20 7L25 16L20 33Z" fill="none" stroke="${lt?'rgba(0,0,0,.2)':'rgba(255,255,255,.35)'}" stroke-width="1"/></svg>`};
+const gemRow=(ks,z=34,lbl=true)=>`<div class="slrow">${ks.map(k=>`<span>${gemTok(k,z)}${lbl?GEMS.find(x=>x[0]===k)[1]:''}</span>`).join('')}</div>`;
 const GAMES={
  carioca:{n:'Carioca',d:'Rummy de contratos: 7 manos con piernas y escaleras.',pl:'2 a 8',art:()=>enRow([['7','♥'],['7','♠'],['7','♦'],['','J']])},
  truco:{n:'Truco argentino',d:'Envido, truco, retruco y flor. A 15 o a 30.',pl:'2, 4 o 6',type:'counter',art:()=>spRow([['1','e'],['1','b'],['7','e'],['7','o']]),
@@ -1502,7 +1536,14 @@ const GAMES={
   opts:[{k:'meta',l:'A cuántos puntos',v:[['15','15'],['21','21'],['31','31']]}],
   rules:[['Cartas',()=>bx(`<p style="margin:0 0 8px">Baraja española de <b>40 cartas</b>. Valores: del 1 al 7 su número, <b>sota 8, caballo 9, rey 10</b>. Se reparten 3 a cada uno y 4 a la mesa.</p>`+spRow([['10','b'],['11','e'],['12','o']])+`<p class="mute" style="margin:0">Sota (10) vale 8 · caballo (11) vale 9 · rey (12) vale 10.</p>`)],
    ['Levantar',()=>bx(`<p style="margin:0 0 8px">Con una carta de tu mano levantás cartas de la mesa que <b>sumen 15 en total</b> junto con la tuya.</p>`+spRow([['7','o'],['5','c'],['3','b']])+`<p style="margin:0">7 + 5 + 3 = 15. Si dejás la mesa vacía es <b>escoba</b>.</p>`)],
-   ['Puntos',()=>bx(tbl(['Al final de la ronda','Puntos'],[['Cada escoba','1'],['Más cartas','1'],['Más oros','1'],['Siete de oro','1'],['Más sietes','1']])+`<p class="mute" style="margin:8px 0 0">Si hay empate en cartas, oros o sietes, ese punto no se da. Gana quien llega primero a la meta (15, 21 o 31).</p>`)]]}
+   ['Puntos',()=>bx(tbl(['Al final de la ronda','Puntos'],[['Cada escoba','1'],['Más cartas','1'],['Más oros','1'],['Siete de oro','1'],['Más sietes','1']])+`<p class="mute" style="margin:8px 0 0">Si hay empate en cartas, oros o sietes, ese punto no se da. Gana quien llega primero a la meta (15, 21 o 31).</p>`)]]},
+ splendor:{n:'Splendor',d:'Gemas, cartas de desarrollo y nobles: el primero a 15 de prestigio.',pl:'2 a 4',type:'gems',max:4,art:()=>`<div class="row" style="gap:3px;padding-bottom:10px">${['w','u','g','r','k','o'].map(k=>gemTok(k,30)).join('')}</div>`,
+  opts:[{k:'meta',l:'Puntos de prestigio para terminar',v:[['15','15 (reglamento)'],['18','18'],['21','21']]}],
+  rules:[['Componentes',()=>bx(gemRow(['g','u','r','w','k','o'])+tbl(['Pieza','Cantidad'],[['Fichas de gema de color','7 de cada una (35)'],['Fichas de oro (comodín)','5'],['Cartas de desarrollo','90: nivel I 40 · II 30 · III 20'],['Losetas de nobles','10 (3 puntos cada una)']]))+bx(`<p style="margin:0"><b>2 a 4 jugadores</b> · +10 años · unos 30 minutos. Gana quien llega primero a <b>15 puntos de prestigio</b>, terminando la ronda.</p>`)],
+   ['Preparación',()=>bx(`<ol class="r" style="margin:0;padding-left:20px"><li>Mezclá los <b>3 mazos</b> por separado (III arriba, II al medio, I abajo) y revelá <b>4 cartas</b> de cada nivel.</li><li>Revelá tantos <b>nobles</b> como jugadores + 1.</li><li>Poné las <b>5 de oro</b> y las fichas de color según la tabla.</li><li>Empieza el más joven (o por sorteo) y se sigue en sentido horario.</li></ol>`)+bx(tbl(['Jugadores','Fichas por color','Oro','Nobles'],[['2','4','5','3'],['3','5','5','4'],['4','7 (todas)','5','5']]))],
+   ['Acciones',()=>bx(`<p style="margin:0 0 4px">En tu turno hacés <b>una sola</b> de estas cuatro:</p>${[[['g','u','r'],'<b>A · 3 de colores distintos.</b> Si quedan menos de 3 colores, una de cada uno. Nunca oro.'],[['u','u'],'<b>B · 2 del mismo color</b>, solo si en la reserva hay <b>4 o más</b> de ese color. Nunca oro.'],[['o'],'<b>C · Reservar 1 carta</b> (visible o la de arriba de un mazo) y tomar 1 oro si queda. Máximo <b>3 reservadas</b>; no se descartan.'],[['w','k'],'<b>D · Comprar 1 carta</b> de la mesa o de tus reservadas pagando su costo. Cada carta tuya es un <b>bono permanente</b> que descuenta 1 de su color; el <b>oro</b> reemplaza cualquier gema. Se repone enseguida.']].map(([g,t])=>`<div class="slac"><span>${g.map(k=>gemTok(k,22)).join('')}</span><p>${t}</p></div>`).join('')}`)],
+   ['Fin de turno',()=>bx(`<p style="margin:0 0 8px"><b>1 · Límite de 10 fichas.</b> Si terminás con más de 10 (contando el oro), devolvés las que elijas hasta quedar en 10.</p><p style="margin:0"><b>2 · Visita de un noble.</b> Si tus <b>bonos de cartas</b> cumplen lo que pide un noble visible, te visita solo: tomás la loseta y vale <b>3 puntos</b>. Las fichas en mano no cuentan. Si cumplís con varios, elegís <b>uno</b> (máximo 1 por turno). No es opcional ni gasta la acción.</p>`)+bx(gemRow(['w','u','g','r','k'],28,false)+`<p class="mute" style="margin:0">Ejemplo: un noble que pide 4 rubíes y 4 esmeraldas te visita cuando tenés 4 cartas rojas y 4 verdes compradas.</p>`)],
+   ['Final',()=>bx(`<ul class="r"><li>Cuando alguien llega a <b>15 o más</b> al terminar su turno (cartas + nobles), se activa el final.</li><li>Se completa la <b>ronda en curso</b> para que todos jueguen la misma cantidad de turnos.</li><li>Gana quien tiene <b>más prestigio</b>.</li><li><b>Desempate:</b> gana quien compró <b>menos cartas</b>. Si siguen iguales, comparten la victoria.</li></ul>`)+bx(`<p class="mute" style="margin:0">En el anotador: tocá <b>Compró carta</b> (color y puntos), <b>Noble</b> cuando llega uno y <b>Terminar turno</b>. La app avisa la última ronda y decide el ganador con el desempate.</p>`)]]}
 };
 const GKEYS=Object.keys(GAMES);
 let GAME=LS.get('car-game','');if(GAME&&!GAMES[GAME])GAME='';
@@ -1554,12 +1595,13 @@ $('#p-gnueva').addEventListener('click',e=>{const o=e.target.closest('[data-opt]
  const r=e.target.closest('[data-rm]');if(r){jgSetup.players.splice(+r.dataset.rm,1);renderJgSeat();return}
  if(e.target.id==='jgStart')startJg()});
 $('#p-gnueva').addEventListener('submit',e=>{if(e.target.dataset.tf!=null){e.preventDefault();const i=+e.target.dataset.tf;addTp(i,$('#tpn'+i).value);$('#tpn'+i).value='';$('#tpn'+i).focus();return}if(e.target.id!=='jgAdd')return;e.preventDefault();addJg($('#jgName').value);$('#jgName').value=''});
-function addJg(n){n=cleanName(n);if(!n)return;if(jgSetup.players.length>=8||jgSetup.players.some(p=>p.toLowerCase()===n.toLowerCase()))return;jgSetup.players.push(n);LS.set('car-jgs-'+GAME,jgSetup);renderJgSeat()}
+function addJg(n){n=cleanName(n);if(!n)return;if(jgSetup.players.length>=(GAMES[GAME].max||8)||jgSetup.players.some(p=>p.toLowerCase()===n.toLowerCase()))return;jgSetup.players.push(n);LS.set('car-jgs-'+GAME,jgSetup);renderJgSeat()}
 function startJg(){const g=GAMES[GAME],opts={};g.opts.forEach(o=>opts[o.k]=optVal(o.k));
  if(g.type==='counter'){const t=[0,1].map(i=>cleanName($('#tm'+i).value)||g.teams[i]);jgSetup.teams=t;LS.set('car-jgs-'+GAME,jgSetup);
   JG={game:GAME,opts,teams:t,tp:(jgSetup.tp||[[],[]]).map(a=>[...a]),sc:[0,0],ju:[0,0],va:[0,0],log:[],clock:{acc:0,since:Date.now()},created:Date.now()}}
  else{if(jgSetup.players.length<2){$('#jgErr').innerHTML='<div class="alert">Hacen falta al menos 2 jugadores.</div>';return}
-  if(g.type==='dice')JG={game:GAME,opts,players:[...jgSetup.players],cells:jgSetup.players.map(()=>({})),sv:jgSetup.players.map(()=>({})),clock:{acc:0,since:Date.now()},created:Date.now(),x:{}};else JG={game:GAME,opts,players:[...jgSetup.players],rounds:[],adj:[],out:[],clock:{acc:0,since:Date.now()},created:Date.now(),x:{}}}
+  if(g.type==='gems'){const pl=jgSetup.players.slice(0,g.max||4);JG={game:GAME,opts,players:pl,sl:pl.map(()=>({b:{w:0,u:0,g:0,r:0,k:0},cp:0,n:0,c:0,t:0})),turn:0,sel:0,ronda:1,last:false,fin:false,log:[],clock:{acc:0,since:Date.now()},created:Date.now(),x:{}}}
+  else if(g.type==='dice')JG={game:GAME,opts,players:[...jgSetup.players],cells:jgSetup.players.map(()=>({})),sv:jgSetup.players.map(()=>({})),clock:{acc:0,since:Date.now()},created:Date.now(),x:{}};else JG={game:GAME,opts,players:[...jgSetup.players],rounds:[],adj:[],out:[],clock:{acc:0,since:Date.now()},created:Date.now(),x:{}}}
  jgSave();renderBoard();tab('gplan');if(g.type==='counter')awake(true)}
 /* fósforos: cuadradito de 5 */
 function fosforos(n,mx){let h='';for(let i=0;i<Math.ceil(mx/5);i++){const k=Math.max(0,Math.min(5,n-i*5));h+=`<svg class="fos" viewBox="0 0 30 30" aria-hidden="true"><g stroke-width="3" stroke-linecap="round">${['M5 5H25','M25 5V25','M25 25H5','M5 25V5','M5 25L25 5'].map((d,j)=>`<path d="${d}" stroke="${j<k?'currentColor':'rgba(127,127,127,.18)'}"/>`).join('')}</g></svg>`}return h}
@@ -1575,6 +1617,7 @@ function renderBoard(){const P=$('#p-gplan');if(!P)return;const g=GAMES[GAME];if
    <div class="cbbot"><button class="btn" id="jgUndo" ${(JG.undo||[]).length?'':'disabled'}>Deshacer</button><button class="btn p" id="jgMesa">Modo mesa</button><button class="btn ${JG.win!=null?'p':''}" id="jgEnd">Guardar</button><button class="btn" id="jgDrop">Descartar</button></div></div>`;
   if(MESA)renderMesa();requestAnimationFrame(fitBoard)}
  else if(g.type==='dice')renderDice(P);
+ else if(g.type==='gems')renderGems(P);
  else{const N=JG.players.length,tot=jgTotals(),lim=+JG.opts.lim||0;
   const head=`<div class="h"></div>`+JG.players.map((p,j)=>`<div class="h ${JG.out[j]?'out':''}">${esc(p.slice(0,3).toUpperCase())}<small>${esc(p)}</small></div>`).join('');
   let rows='';JG.rounds.forEach((r,i)=>{rows+=`<div class="c k">${i+1}</div>`+r.map((v,j)=>`<div class="c ${v===null?'mute':''}">${v===null?'–':v}${(JG.x.ch&&JG.x.ch[i]===j)?'<sup>chinchón</sup>':''}</div>`).join('')});
@@ -1657,8 +1700,40 @@ function dicePick(j,k){const c=DCAT.find(x=>x[0]===k),nm=JG.players[j],cur=JG.ce
   jgSave();renderBoard()};
  document.body.appendChild(o);const f=o.querySelector('[data-dv]:not([disabled])');f&&f.focus()}
 
-function jgTotals(){if(JG.cells)return JG.cells.map(c=>Object.values(c).reduce((a,v)=>a+(v||0),0));const N=JG.players.length,t=Array(N).fill(0);JG.rounds.forEach(r=>r.forEach((v,j)=>{if(v!=null)t[j]+=v}));(JG.adj||[]).forEach(a=>{t[a.j]+=a.v});return t}
-function jgWinner(){if(!JG||!JG.players)return null;const t=jgTotals(),N=t.length;
+/* ---- splendor ---- */
+const slPts=o=>o.cp+3*o.n;
+function slWinner(){if(!JG.fin)return null;return slBest()}
+function slBest(){const t=JG.sl.map(slPts),mx=Math.max(...t),top=t.map((v,j)=>v===mx?j:-1).filter(j=>j>=0),mc=Math.min(...top.map(j=>JG.sl[j].c));return top.filter(j=>JG.sl[j].c===mc)}
+const slNobMax=()=>JG.players.length+1;
+function slSnap(){const u=(JG.undo||[]).slice(-40);delete JG.undo;u.push(JSON.stringify(JG));JG.undo=u}
+function renderGems(P){const N=JG.players.length,meta=+JG.opts.meta||15,fin=jgWinner(),sel=JG.sel??JG.turn,nob=JG.sl.reduce((a,o)=>a+o.n,0);
+ const info=JG.fin?'Terminó en la ronda '+JG.ronda:`Ronda ${JG.ronda} · juega ${esc(JG.players[JG.turn])}${JG.last?' · ¡última ronda!':''}`;
+ const card=(o,j)=>{const pt=slPts(o);return `<button class="slp ${j===sel&&!JG.fin?'sel':''} ${j===JG.turn&&!JG.fin?'turn':''} ${fin&&fin.includes(j)?'slwin':''} ${pt>=meta?'sllast':''}" data-slsel="${j}" aria-pressed="${j===sel}">
+  <div class="slhd"><span class="sln">${esc(JG.players[j])}</span>${fin&&fin.includes(j)?'<span>🏆</span>':''}</div>
+  <div class="slpt">${pt}<small> / ${meta}</small></div><div class="slbar"><div style="width:${Math.min(100,pt/meta*100)}%"></div></div>
+  <div class="slgem">${GEMS.slice(0,5).map(([k])=>`<span class="${o.b[k]?'':'z'}">${gemTok(k,20)}${o.b[k]}</span>`).join('')}</div>
+  <div class="slft"><span>🃏 ${o.c} carta${o.c===1?'':'s'}</span><span>👑 ${o.n} noble${o.n===1?'':'s'}</span><span>⟳ ${o.t} turno${o.t===1?'':'s'}</span></div></button>`};
+ const who=JG.fin?'':`Anotando a <b>${esc(JG.players[sel])}</b>${sel!==JG.turn?' (corrección)':''}`;
+ P.innerHTML=`<div class="fitw" id="jgFit"><div class="cbtop"><span class="nd" id="jgClock">${fmtT(clockNow(JG.clock))}</span><span class="cbinfo">${info}</span><button class="nbtn" id="jgPause">${JG.clock.since?'Pausar':'Seguir'}</button></div>
+  <div class="slgrid n${N}">${JG.sl.map(card).join('')}</div>
+  ${fin?`<div class="cbwin">¡Ganó ${esc(fin.map(i=>JG.players[i]).join(' y '))}!${fin.length===1&&JG.sl.filter(o=>slPts(o)===slPts(JG.sl[fin[0]])).length>1?' (desempate: menos cartas)':''} Tocá “Guardar”.</div>`:`<div class="slwho">${who}</div>
+  <div class="slact"><button class="btn" data-sl="buy">Compró carta<small>color y puntos</small></button><button class="btn" data-sl="noble" ${nob>=slNobMax()?'disabled':''}>👑 Noble<small>+3 · quedan ${slNobMax()-nob}</small></button><button class="btn p" data-sl="end">Terminar turno<small>pasa a ${esc(JG.players[(JG.turn+1)%N])}</small></button></div>`}
+  <div class="cbbot"><button class="btn" id="jgUndo" ${(JG.undo||[]).length?'':'disabled'}>Deshacer</button><button class="btn ${fin?'p':''}" id="jgEnd">Guardar</button><button class="btn" id="jgDrop">Descartar</button></div></div>`;
+ requestAnimationFrame(fitBoard)}
+function slClick(b){if(b.dataset.slsel!=null){if(JG.fin)return;JG.sel=+b.dataset.slsel;jgSave();renderBoard();return}
+ const a=b.dataset.sl,j=JG.sel??JG.turn,o=JG.sl[j],N=JG.players.length,meta=+JG.opts.meta||15;if(JG.fin)return;
+ if(a==='noble'){if(JG.sl.reduce((s,x)=>s+x.n,0)>=slNobMax())return;slSnap();o.n++;addLog(`${JG.players[j]}: noble (+3)`);jgSave();renderBoard();return}
+ if(a==='end'){slSnap();const p=JG.turn;JG.sl[p].t++;if(slPts(JG.sl[p])>=meta&&!JG.last){JG.last=true;addLog(`${JG.players[p]} llegó a ${slPts(JG.sl[p])}: última ronda`)}
+  const nx=(p+1)%N;if(nx===0){if(JG.last){JG.fin=true;addLog('Fin de la partida')}else JG.ronda++}
+  if(!JG.fin){JG.turn=nx;JG.sel=nx}jgSave();renderBoard();return}
+ if(a==='buy'){let col=null;const bt=k=>`<button class="btn" data-c="${k}" aria-pressed="false">${gemTok(k,30)}${GEMS.find(x=>x[0]===k)[1]}</button>`;
+  sheet(`<b style="font-size:18px">${esc(JG.players[j])} compró una carta</b><div class="mute">Color del bono (esquina superior derecha)</div><div class="slc">${GEMS.slice(0,5).map(([k])=>bt(k)).join('')}</div>
+   <div class="mute">Puntos de prestigio de la carta</div><div class="slv">${[0,1,2,3,4,5].map(v=>`<button class="btn ${v?'':'p'}" data-v="${v}" disabled>${v}</button>`).join('')}</div>
+   <div class="row"><button class="btn" data-a="x">Cancelar</button></div>`,(e,ov)=>{const c=e.target.closest('[data-c]');if(c){col=c.dataset.c;ov.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===c));ov.querySelectorAll('[data-v]').forEach(x=>x.disabled=false);return}
+   const v=e.target.closest('[data-v]');if(v&&col){ov.remove();slSnap();o.b[col]++;o.c++;o.cp+=+v.dataset.v;addLog(`${JG.players[j]}: carta ${GEMS.find(x=>x[0]===col)[1]} +${v.dataset.v}`);jgSave();renderBoard();return}
+   if(e.target.closest('[data-a="x"]'))ov.remove()})}}
+function jgTotals(){if(JG.sl)return JG.sl.map(slPts);if(JG.cells)return JG.cells.map(c=>Object.values(c).reduce((a,v)=>a+(v||0),0));const N=JG.players.length,t=Array(N).fill(0);JG.rounds.forEach(r=>r.forEach((v,j)=>{if(v!=null)t[j]+=v}));(JG.adj||[]).forEach(a=>{t[a.j]+=a.v});return t}
+function jgWinner(){if(!JG||!JG.players)return null;if(JG.sl)return slWinner();const t=jgTotals(),N=t.length;
  if(JG.cells){if(JG.x.gw!=null)return [JG.x.gw];const C=dCats();if(!JG.cells.every(c=>C.every(([k])=>c[k]!=null)))return null;const mx=Math.max(...t);return t.map((v,j)=>v===mx?j:-1).filter(j=>j>=0)}
  if(GAME==='escoba'){const meta=+JG.opts.meta,mx=Math.max(...t);if(mx<meta)return null;const w=t.map((v,j)=>v===mx?j:-1).filter(j=>j>=0);return w.length===1?w:null}
  if(GAME==='chinchon'&&JG.x.chw!=null)return [JG.x.chw];
@@ -1677,8 +1752,9 @@ $('#p-gplan').addEventListener('click',e=>{if(!JG)return;const b=e.target.closes
  if(b.dataset.sel!=null){JG.sel=+b.dataset.sel;jgSave();renderBoard();return}
  if(b.dataset.pts){counterPts(b.dataset.pts,b.dataset.lbl);return}
  if(b.id==='jgMesa'){openMesa(false);return}
+ if(b.dataset.sl!=null||b.dataset.slsel!=null){slClick(b);return}
  if(b.dataset.dc){const [j,k]=b.dataset.dc.split(':');if(JG.x.gw!=null&&b.dataset.dc.split(':')[1]!=='G')return;dicePick(+j,k);return}
- if(b.id==='jgUndo'){if(g.type==='counter'||g.type==='dice'){const u=JG.undo||[];const last=u.pop();if(!last)return;const cl=JG.clock;JG=JSON.parse(last);JG.undo=u;JG.clock=cl}else{JG.rounds.pop();JG.out=jgOuts();if(JG.x.ch&&JG.x.ch[JG.rounds.length]!=null){delete JG.x.ch[JG.rounds.length];JG.x.chw=null}}jgSave();renderBoard();return}
+ if(b.id==='jgUndo'){if(g.type==='counter'||g.type==='dice'||g.type==='gems'){const u=JG.undo||[];const last=u.pop();if(!last)return;const cl=JG.clock;JG=JSON.parse(last);JG.undo=u;JG.clock=cl}else{JG.rounds.pop();JG.out=jgOuts();if(JG.x.ch&&JG.x.ch[JG.rounds.length]!=null){delete JG.x.ch[JG.rounds.length];JG.x.chw=null}}jgSave();renderBoard();return}
  if(b.id==='jgNewRound'){roundForm();return}
  if(b.id==='jgCancelRound'){$('#jgRound').innerHTML='';return}
  if(b.dataset.cut){const j=+b.dataset.cut;const i=$('#rv'+j);i.value=GAME==='chinchon'&&JG.opts.menos10==='si'?-10:0;return}
@@ -1698,6 +1774,8 @@ async function saveJg(){if(!JG)return;const g=GAMES[GAME];let p,win,x={};
  if(g.type==='counter'&&JG.tp&&JG.tp[0].length&&JG.tp[1].length){const w=JG.win!=null?JG.win:(GAME==='truco'?(JG.sc[0]===JG.sc[1]?-1:JG.sc[0]>JG.sc[1]?0:1):(JG.va[0]!==JG.va[1]?(JG.va[0]>JG.va[1]?0:1):JG.ju[0]!==JG.ju[1]?(JG.ju[0]>JG.ju[1]?0:1):-1));
   p=JG.tp.flat();win=w>=0?[...JG.tp[w]]:[];x={sc:JG.sc,ju:JG.ju,va:JG.va,opts:JG.opts,jugadas:JG.log.length,tp:JG.tp,teams:JG.teams,w}}
  else if(g.type==='counter'){p=[...JG.teams];const w=JG.win!=null?JG.win:(GAME==='truco'?(JG.sc[0]===JG.sc[1]?-1:JG.sc[0]>JG.sc[1]?0:1):(JG.va[0]!==JG.va[1]?(JG.va[0]>JG.va[1]?0:1):JG.ju[0]!==JG.ju[1]?(JG.ju[0]>JG.ju[1]?0:1):-1));win=w>=0?[p[w]]:[];x={sc:JG.sc,ju:JG.ju,va:JG.va,opts:JG.opts,jugadas:JG.log.length}}
+ else if(g.type==='gems'){p=[...JG.players];const t=jgTotals(),w=jgWinner()||slBest();win=w.map(j=>p[j]);
+  x={tot:t,opts:JG.opts,rondas:JG.ronda,fin:JG.fin,cartas:JG.sl.map(o=>o.c),nobles:JG.sl.map(o=>o.n),cp:JG.sl.map(o=>o.cp),bon:JG.sl.map(o=>o.b),turnos:JG.sl.map(o=>o.t)}}
  else if(g.type==='dice'){p=[...JG.players];const t=jgTotals(),mx=Math.max(...t),w=jgWinner()||t.map((v,j)=>v===mx?j:-1).filter(j=>j>=0);win=w.map(j=>p[j]);
   x={tot:t,opts:JG.opts,gen:JG.cells.map(c=>(c.G>0?1:0)+(c.D>0?1:0)),serv:JG.x.gw!=null?JG.x.gw:null,sv:(JG.sv||[]).map(o=>Object.keys(o).length)}}
  else{p=[...JG.players];const w=jgWinner()||(()=>{const t=jgTotals();if(GAME==='escoba'){const mx=Math.max(...t);return t.map((v,j)=>v===mx?j:-1).filter(j=>j>=0)}const mn=Math.min(...t.filter((_,j)=>!JG.out[j]));return t.map((v,j)=>!JG.out[j]&&v===mn?j:-1).filter(j=>j>=0)})();win=w.map(j=>p[j]);
@@ -1711,6 +1789,9 @@ function renderGStats(){const P=$('#p-gsum');if(!P||!GAME||GAME==='carioca')retu
  const dur=R.filter(r=>r.dur>0);let extra='';
  if(GAME==='chinchon'){const ch={},re={};R.forEach(r=>{Object.values((r.x&&r.x.ch)||{}).forEach(j=>{const n=r.p[j];ch[n]=(ch[n]||0)+1});Object.entries((r.x&&r.x.re)||{}).forEach(([j,c])=>{const n=r.p[j];re[n]=(re[n]||0)+c})});
   extra=`<h3>Chinchones y reenganches</h3><div class="box">${tbl(['Jugador','Chinchones','Reenganches'],L.map(n=>[esc(n),ch[n]||0,re[n]||0]))}</div>`}
+ if(GAME==='splendor'){const S={};R.forEach(r=>{const x=r.x||{};(r.p||[]).forEach((n,j)=>{const o=S[n]=S[n]||{j:0,sum:0,best:0,nob:0,car:0,b:{w:0,u:0,g:0,r:0,k:0}};if(x.tot&&x.tot[j]!=null){o.j++;o.sum+=x.tot[j];o.best=Math.max(o.best,x.tot[j])}o.nob+=(x.nobles&&x.nobles[j])||0;o.car+=(x.cartas&&x.cartas[j])||0;const bb=(x.bon&&x.bon[j])||{};Object.keys(o.b).forEach(k=>o.b[k]+=bb[k]||0)})});
+  const fav=o=>{const k=Object.keys(o.b).sort((a,b)=>o.b[b]-o.b[a])[0];return o.b[k]?gemTok(k,20):'–'};const rd=R.filter(r=>r.x&&r.x.rondas);
+  extra=`<h3>Prestigio</h3><div class="box">${tbl(['Jugador','Prom.','Mejor','Nobles','Cartas','Gema'],L.map(n=>{const o=S[n]||{j:0};return [esc(n),o.j?(o.sum/o.j).toFixed(1):'–',o.j?o.best:'–',o.nob||0,o.j?(o.car/o.j).toFixed(1):'–',o.j?fav(o):'–']}))}</div><p class="mute" style="margin:6px 0 0">Cartas: promedio comprado por partida · Gema: color de bono que más compra.</p>${rd.length?`<p class="mute" style="margin:2px 0 0">Rondas promedio por partida: <b>${(rd.reduce((a,r)=>a+r.x.rondas,0)/rd.length).toFixed(1)}</b></p>`:''}`}
  if(GAME==='generala'){const sum={},cnt={},best={},gen={},sv={},gs={};R.forEach(r=>{(r.p||[]).forEach((n,j)=>{const t=r.x&&r.x.tot?r.x.tot[j]:null;if(t!=null){sum[n]=(sum[n]||0)+t;cnt[n]=(cnt[n]||0)+1;best[n]=Math.max(best[n]||0,t)}gen[n]=(gen[n]||0)+((r.x&&r.x.gen&&r.x.gen[j])||0);sv[n]=(sv[n]||0)+((r.x&&r.x.sv&&r.x.sv[j])||0);if(r.x&&r.x.serv===j)gs[n]=(gs[n]||0)+1})});
   extra=`<h3>Puntajes</h3><div class="box">${tbl(['Jugador','Promedio','Mejor','Generalas','Servidas','Gen. servidas'],L.map(n=>[esc(n),cnt[n]?Math.round(sum[n]/cnt[n]):'–',best[n]||'–',gen[n]||0,sv[n]||0,gs[n]||0]))}</div>`}
  if(g.type==='counter'){const TR=R.filter(r=>r.x&&r.x.tp);if(TR.length){const key=a=>[...a].sort((x,y)=>x.localeCompare(y,'es')).join(' y ');
